@@ -107,6 +107,7 @@
       <div class="kpi-cell"><div class="kpi-lbl">BUFFETT</div><div class="kpi-val" id="ks-buf">—</div><div class="kpi-sub">moat</div></div>
       <div class="kpi-cell"><div class="kpi-lbl">BLACKROCK</div><div class="kpi-val" id="ks-blk">—</div><div class="kpi-sub">risco</div></div>
       <div class="kpi-cell"><div class="kpi-lbl">NASH</div><div class="kpi-val" id="ks-nash">—</div><div class="kpi-sub">equilíbrio</div></div>
+      <div class="kpi-cell"><div class="kpi-lbl">JUNG</div><div class="kpi-val p" id="ks-jung">—</div><div class="kpi-sub">arquétipo</div></div>
       <div class="kpi-cell"><div class="kpi-lbl">FEYNMANN</div><div class="kpi-val" id="ks-feyn">—</div><div class="kpi-sub">eficiência</div></div>
       <div class="kpi-cell"><div class="kpi-lbl">SCHRÖDINGER</div><div class="kpi-val" id="ks-schr">—</div><div class="kpi-sub">P(UP)</div></div>
       <div class="kpi-cell"><div class="kpi-lbl">SIT-QUANT</div><div class="kpi-val g" id="ks-sq">—</div><div class="kpi-sub">composite</div></div>
@@ -198,6 +199,7 @@ if (session) {
     document.getElementById('ks-blk').style.color  = blkCol;
     document.getElementById('ks-nash').textContent = ind.nash.score.toFixed(1);
     document.getElementById('ks-nash').className   = 'kpi-val ' + (ind.nash.score>75?'g':ind.nash.score>55?'a':'r');
+    document.getElementById('ks-jung').textContent = ind.jung.tipo;
     document.getElementById('ks-feyn').textContent = ind.feynmann.score.toFixed(1);
     document.getElementById('ks-feyn').className   = 'kpi-val ' + (ind.feynmann.score>75?'g':ind.feynmann.score>55?'a':'r');
     document.getElementById('ks-schr').textContent = ind.schro.pUp + '%';
@@ -215,6 +217,7 @@ if (session) {
       {k:'BUFFETT',lbl:'BUFFETT', dm:true},
       {k:'BLACKROCK',lbl:'BLACKROCK', dm:true},
       {k:'NASH',  lbl:'NASH', dm:true},
+      {k:'JUNG',  lbl:'JUNG', dm:true},
       {k:'FEYNMANN',lbl:'FEYNMANN', dm:true},
       {k:'SIT-QUANT',lbl:'SIT-QUANT', dm:true},
       {k:'HP',    lbl:'HP'},
@@ -437,6 +440,34 @@ if (session) {
         formulaBox('NASH = 0.40×DOMINÂNCIA + 0.35×ESTABILIDADE + 0.25×MIXED\nEquilíbrio: nenhum agente melhora unilateralmente');
     }
 
+
+    // ── JUNG ──────────────────────────────────────────────
+    if (tab === 'JUNG') {
+      const j = ind.jung;
+      const dims = [
+        {a:'E',b:'I',v:j.ei,lA:'Extrovertido\n(Pressing alto)',lB:'Introvertido\n(Bloco baixo)'},
+        {a:'S',b:'N',v:j.sn,lA:'Sensação\n(Data-driven)',     lB:'Intuição\n(Visão técnica)'},
+        {a:'T',b:'F',v:j.tf,lA:'Thinking\n(Eficiência pura)', lB:'Feeling\n(Estilo / belo)'},
+        {a:'J',b:'P',v:j.jp,lA:'Julgamento\n(Estruturado)',   lB:'Percepção\n(Adaptável)'},
+      ];
+      return '<div class="sec">JUNG — PERFIL PSICOMÉTRICO · ARQUÉTIPO ESPORTIVO</div>' +
+        '<div style="display:grid;grid-template-columns:160px 1fr;gap:12px;margin-bottom:10px">' +
+          gaugeRing(j.score, 'var(--p1)', j.tipo+'\n'+j.arq) +
+          '<div>' +
+            '<div class="sec" style="margin-top:0">DIMENSÕES JUNGUIANAS</div>' +
+            dims.map(d => {
+              const isA = d.v === d.a;
+              return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">' +
+                '<span style="font-size:11px;font-weight:700;font-family:var(--fu);width:14px;color:'+(isA?'var(--g1)':'var(--t4)')+'">'+d.a+'</span>' +
+                '<div style="flex:1;height:6px;background:var(--bg0);border-radius:3px;position:relative">'+
+                '<div style="position:absolute;left:'+(isA?'5':'75')+'%;top:50%;transform:translateX(-50%) translateY(-50%);width:10px;height:10px;background:'+(isA?'var(--g1)':'var(--p1)')+';border-radius:50%"></div></div>' +
+                '<span style="font-size:11px;font-weight:700;font-family:var(--fu);width:14px;color:'+(!isA?'var(--p1)':'var(--t4)')+'">'+d.b+'</span>' +
+                '</div>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+        formulaBox('Tipo: '+j.tipo+' → Arquétipo: '+j.arq+'\nMapeamento via estilo de jogo + consistência + dados');
+    }
 
     // ── FEYNMANN ──────────────────────────────────────────
     if (tab === 'FEYNMANN') {
@@ -673,6 +704,8 @@ if (session) {
       let sentimento = null;
       try {
         sentimento = await NEWS.buscarTime(t.n, t.liga);
+        // Recalcular JUNG com sentimento real
+        ind.jung = IND.JUNG.calc(t, sentimento);
       } catch(e) { console.warn('NEWS offline:', e.message); }
 
       // 3. Serializar e enviar

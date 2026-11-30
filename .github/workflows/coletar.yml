@@ -18,10 +18,12 @@ jobs:
           python-version: '3.11'
 
       - name: Instalar dependências
-        run: echo 'Sem dependências externas (somente biblioteca padrão)'
+        run: pip install requests
 
       - name: Coletar dados
         env:
+          FD_API_KEY:    ${{ secrets.FD_API_KEY }}
           SUPABASE_URL:  ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY:  ${{ secrets.SUPABASE_KEY }}
+          RAPID_API_KEY: ${{ secrets.RAPID_API_KEY }}
         run: python scripts/coletar-v2.py

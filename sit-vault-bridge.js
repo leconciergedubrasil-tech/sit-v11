@@ -34,6 +34,12 @@ const VAULT_BRIDGE = {
         blackrock: { score: ind.blackrock?.score, label: ind.blackrock?.label },
         nash:      { score: ind.nash?.score, label: ind.nash?.label },
 
+        jung:      {
+          tipo:    ind.jung?.tipo,
+          arq:     ind.jung?.arq,
+          score:   ind.jung?.score,
+          media:   ind.jung?.mediaModificador,
+        },
         feynmann:  { score: ind.feynmann?.score, label: ind.feynmann?.label },
         schrodinger: { pUp: ind.schro?.pUp, pDown: ind.schro?.pDown, state: ind.schro?.state },
         sit_quant: { score: ind.quant?.score, rating: ind.quant?.rating },
@@ -88,6 +94,10 @@ const VAULT_BRIDGE = {
         vpi:   vpiCalc,
         pbi:   pbi,
         rsi:   window.IND?.RSI.calc([...(a.matches||[]).map(m=>m.v||a.vpi), a.vpi]) || 50,
+        jung:  window.IND?.JUNG.calc({
+          ...t, athletes:[a], pbi, vpi: vpiCalc,
+          hp: a.matches?.map(m=>({vp:m.v||70,pl:m.pl||'0-0'})) || []
+        }, sentimento),
 
       },
 

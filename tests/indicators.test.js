@@ -125,12 +125,18 @@ test('SIT-QUANT: componentes insuficientes saem e pesos são renormalizados', ()
   assert.ok(q.score >= 0 && q.score <= 100);
 });
 
-test('calcAll: traz metadados, sem JUNG, sem nomes comerciais', () => {
+test('calcAll: traz metadados e JUNG como projeção', () => {
   const t = { vpi: 72, pbi: 20, rating: 'HOLD', hp: [], athletes: [] };
   const r = IND.calcAll(t);
-  assert.equal(r.jung, undefined);
+  assert.equal(typeof r.jung, 'object');
   assert.equal(r.meta.formula_version, 'v0.2');
   assert.ok(r.meta.insufficient.includes('quant'));
-  assert.deepEqual(r.meta.provisional.sort(), ['blackrock', 'buffett', 'feynmann', 'graham', 'nash', 'schro']);
+  assert.deepEqual(r.meta.provisional.sort(), ['blackrock', 'buffett', 'feynmann', 'graham', 'jung', 'nash', 'schro']);
   assert.equal(typeof r.quant.score, 'number');
+});
+
+test('API: getFX, getStandings, getTeamInfo e checkConnectivity existem', () => {
+  for (const k of ['getFX', 'getStandings', 'getTeamInfo', 'checkConnectivity']) {
+    assert.equal(typeof IND.API[k], 'function', k);
+  }
 });

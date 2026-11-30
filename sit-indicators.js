@@ -582,6 +582,69 @@ const IND = {
   },
 
   // ═══════════════════════════════════════════════════════
+  // 10. JUNG — Psicometria Esportiva (Arquétipos)
+  // Perfil psicológico do ativo com base em padrões observáveis
+  // ═══════════════════════════════════════════════════════
+  JUNG: {
+    name: 'Jung — Perfil Psicométrico',
+    formula: `
+      Mapeamento em 4 dimensões (MBTI adaptado ao esporte):
+      
+      E/I → Extroversão tática: pressão alta(E) vs bloco baixo(I)
+      S/N → Sensação vs Intuição: dado(S) vs intuição do técnico(N)
+      T/F → Thinking vs Feeling: eficiência pura(T) vs estilo(F)
+      J/P → Julgamento vs Percepção: estruturado(J) vs adaptável(P)
+      
+      Mapeia para arquétipo Jung:
+      Herói · Sábio · Explorador · Amante · Guerreiro · Criador
+    `,
+    calc(t, sentimentoMedia = null) {
+      const athl  = t.athletes || [];
+      const style = (t.style || '').toLowerCase();
+
+      // E/I: pressing alto = extrovertido
+      const ei = style.includes('press') || style.includes('alta pressão') ? 'E' : 'I';
+      // S/N: data-driven (VPI/PBI ricos) vs intuição
+      const sn = t.kii < 10 ? 'N' : 'S';
+      // T/F: eficiência (baixo PBI) vs estilo
+      const tf = t.pbi < 20 ? 'T' : 'F';
+      // J/P: consistência de resultados
+      const hp   = t.hp || [];
+      const vpiStd = hp.length > 1
+        ? Math.sqrt(hp.reduce((s,h) => s+(h.vp-(hp.reduce((a,b)=>a+b.vp,0)/hp.length))**2, 0)/hp.length)
+        : 5;
+      const jp = vpiStd < 3 ? 'J' : 'P';
+
+      const tipo  = ei + sn + tf + jp;
+      const arqs  = {
+        ESTJ:'Guardião', ISTJ:'Inspetor', ESTP:'Promotor', ISTP:'Artesão',
+        ESFJ:'Provedor',  ISFJ:'Protetor', ESFP:'Performer', ISFP:'Compositor',
+        ENTJ:'Comandante',INTJ:'Arquiteto',ENTP:'Inventor',  INTP:'Arquiteto',
+        ENFJ:'Professor', INFJ:'Conselheiro',ENFP:'Campeão', INFP:'Curador',
+      };
+      const arq   = arqs[tipo] || 'Estrategista';
+      let score = Math.round(
+        (ei==='E'?60:40)*0.25 + (tf==='T'?70:50)*0.25 +
+        (jp==='J'?65:55)*0.25 + (sn==='S'?60:70)*0.25
+      );
+
+      // ── Modificador de Sentimento de Mídia ──────────────
+      // Se NEWS module disponível e sentimento carregado,
+      // ajusta o score Jung e adiciona contexto midiático
+      let mediaModificador = null;
+      if (sentimentoMedia && window.NEWS) {
+        const mod = window.NEWS.getJungModificador(tipo, sentimentoMedia.trend);
+        mediaModificador = mod;
+        // Ajustar score baseado no sentimento
+        if (sentimentoMedia.trend === 'positivo') score = Math.min(score + 8, 100);
+        if (sentimentoMedia.trend === 'negativo') score = Math.max(score - 12, 0);
+      }
+
+      return { tipo, arq, score, ei, sn, tf, jp, mediaModificador, sentimentoMedia };
+    },
+  },
+
+  // ═══════════════════════════════════════════════════════
   // 11. FEYNMANN — Modelagem Física (Eficiência Energética)
   // Inspirado em Feynman: sistemas físicos tendem ao mínimo de energia
   // ═══════════════════════════════════════════════════════
@@ -694,9 +757,10 @@ const IND = {
 
 
   // ═══════════════════════════════════════════════════════
-  // API — apenas câmbio (open.er-api.com, sem chave). Fontes de partidas: em verificação.
+  // API INTEGRATIONS
   // ═══════════════════════════════════════════════════════
   API: {
+    // Taxa de câmbio real (ExchangeRate-API — grátis, sem auth)
     async getFX() {
       try {
         const r = await fetch('https://open.er-api.com/v6/latest/USD');
@@ -708,13 +772,61 @@ const IND = {
           GBPBRL: d.rates.BRL / d.rates.GBP,
           EURUSD: 1 / d.rates.EUR,
           SARBRL: d.rates.BRL / d.rates.SAR,
-          source: 'open.er-api.com',
+          source:  'open.er-api.com',
           updated: new Date().toLocaleTimeString('pt-BR'),
         };
       } catch (e) {
         console.warn('[SIT] FX API offline — usando dados locais:', e.message);
+        return null;  // fallback para sit-db.js FX_BASE
+      }
+    },
+
+    // Dados de competição — Football-Data.org (tier free)
+    async getStandings(competitionId = 'BSA') {
+      // BSA = Brasileirão, PD = La Liga, PL = Premier League
+      // Requires API key — https://www.football-data.org/client/register
+      const KEY = localStorage.getItem('sit_fd_apikey') || '';
+      if (!KEY) return null;
+      try {
+        const r = await fetch(
+          `https://api.football-data.org/v4/competitions/${competitionId}/standings`,
+          { headers: { 'X-Auth-Token': KEY } }
+        );
+        if (!r.ok) throw new Error('FD API ' + r.status);
+        return await r.json();
+      } catch (e) {
+        console.warn('[SIT] Football-Data API:', e.message);
         return null;
       }
+    },
+
+    // TheSportsDB — dados de time (grátis, sem auth)
+    async getTeamInfo(teamName) {
+      try {
+        const r = await fetch(
+          `https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t=${encodeURIComponent(teamName)}`
+        );
+        if (!r.ok) throw new Error('SportsDB error');
+        const d = await r.json();
+        return d.teams?.[0] || null;
+      } catch (e) {
+        console.warn('[SIT] SportsDB:', e.message);
+        return null;
+      }
+    },
+
+    // Verificar se APIs estão disponíveis (usa em localhost)
+    async checkConnectivity() {
+      const results = {};
+      try {
+        const r = await fetch('https://open.er-api.com/v6/latest/USD', { signal: AbortSignal.timeout(3000) });
+        results.fx = r.ok;
+      } catch { results.fx = false; }
+      try {
+        const r = await fetch('https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t=Flamengo', { signal: AbortSignal.timeout(3000) });
+        results.sportsdb = r.ok;
+      } catch { results.sportsdb = false; }
+      return results;
     },
   },
 
@@ -731,11 +843,13 @@ const IND = {
     const tdmD = this.TDM.detail(serie);
     const quant = this.SIT_QUANT.calc(t);
 
+    // JUNG: projeção arquetípica para análise; não é diagnóstico nem avaliação médica.
     // Deferidos: mantidos apenas para compatibilidade; NÃO VALIDADOS.
     const graham = this.GRAHAM.calc(t);
     const buffett = this.BUFFETT.calc(t);
     const blackrock = this.BLACKROCK.calc(t);
     const nash = this.NASH.calc(t);
+    const jung = this.JUNG.calc(t);
     const feynmann = this.FEYNMANN.calc(t);
     const schro = this.SCHRODINGER.calc(t);
 
@@ -752,14 +866,14 @@ const IND = {
       kii: kiiR.value,
       rsi: rsiR.value,
       tdm: tdmD.label,
-      graham, buffett, blackrock, nash, feynmann, schro,
+      graham, buffett, blackrock, nash, jung, feynmann, schro,
       quant,
       meta: {
         formula_version: 'v0.2',
         games: serie.length,
         minutes: serie.length * 90,
         insufficient,
-        provisional: ['graham', 'buffett', 'blackrock', 'nash', 'feynmann', 'schro'],
+        provisional: ['graham', 'buffett', 'blackrock', 'nash', 'jung', 'feynmann', 'schro'],
         vpi_mode: 'interino',
         anr_used: !!anrData,
       },
