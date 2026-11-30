@@ -124,12 +124,10 @@ if (session) {
   document.getElementById('cfg-vault-token').value = localStorage.getItem('sit_vault_token') || '';
   document.getElementById('cfg-gnews').value     = localStorage.getItem('sit_gnews_key') || '';
 
-  // Info da sessão
+  // Info da sessão (sem planos/limites)
   const s = SIT.getSession() || {};
   document.getElementById('session-info').innerHTML =
     `Usuário: <b style="color:var(--t1)">${s.user||'—'}</b><br>`+
-    `Plano: <b style="color:${AUTH.cfg.color}">${AUTH.plan}</b><br>`+
-    `Sessões permitidas: <b>${AUTH.cfg.max_sessions===Infinity?'∞':AUTH.cfg.max_sessions}</b><br>`+
     `Login: ${s.loginAt?new Date(s.loginAt).toLocaleString('pt-BR'):'—'}`;
 
   function setStatus(id, ok, msg) {

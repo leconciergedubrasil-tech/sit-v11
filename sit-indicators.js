@@ -1,229 +1,356 @@
 // ═══════════════════════════════════════════════════════════
-// sit-indicators.js — SIT v11 · 13 Indicadores
-// Fórmulas reais + integração com APIs públicas
-// © 2026 Cardinal Protocol — Confidencial
+// sit-indicators.js — SIT v11 · Indicadores (fórmulas v0.2, uso científico)
+// Cada resultado traz metadados (fórmula, nº de jogos, minutos, flags).
+// Constantes marcadas PROVISÓRIO ainda não foram validadas estatisticamente.
+// Fontes de dados: nenhuma comercial. Ver README (fontes em verificação).
 // ═══════════════════════════════════════════════════════════
 'use strict';
 
-// ── APIs usadas ──────────────────────────────────────────
-// 1. ExchangeRate-API  → https://open.er-api.com/v6/latest/USD (grátis)
-// 2. Football-Data.org → https://api.football-data.org/v4/  (tier free: 10req/min)
-// 3. TheSportsDB       → https://www.thesportsdb.com/api/v1/json/3/ (grátis)
-// 4. FBref via scraping proxy → cfb-api.vercel.app (community, sem auth)
-// NOTA: Para produção usar backend proxy — CORS em arquivo local bloqueado.
-// Em localhost (python -m http.server) APIs funcionam diretamente.
+// ── Utilitários puros (testados em tests/indicators.test.js) ──
+const MATH = {
+  clip(x, a = 0, b = 100) { return Math.min(Math.max(x, a), b); },
+  mean(xs) { return xs.length ? xs.reduce((s, v) => s + v, 0) / xs.length : NaN; },
+  std(xs) {
+    if (xs.length < 2) return 0;
+    const m = MATH.mean(xs);
+    return Math.sqrt(xs.reduce((s, v) => s + (v - m) ** 2, 0) / (xs.length - 1));
+  },
+  // EMA sobre série cronológica (mais antigo primeiro). Semente = SMA dos n primeiros.
+  // α = 2/(n+1). Retorna array do mesmo tamanho; posições sem valor = null.
+  emaSeries(xs, n) {
+    const out = new Array(xs.length).fill(null);
+    if (!xs || xs.length < n) return out;
+    const a = 2 / (n + 1);
+    let prev = MATH.mean(xs.slice(0, n));
+    out[n - 1] = prev;
+    for (let i = n; i < xs.length; i++) {
+      prev = a * xs[i] + (1 - a) * prev;
+      out[i] = prev;
+    }
+    return out;
+  },
+  // Concentração de Herfindahl normalizada: 0 = uniforme, 1 = tudo em uma categoria.
+  concentration(ps) {
+    const n = ps.length;
+    if (n < 2) return 1;
+    const tot = ps.reduce((s, p) => s + p, 0) || 1;
+    const q = ps.map(p => p / tot);
+    const h = q.reduce((s, p) => s + p * p, 0);
+    return (h - 1 / n) / (1 - 1 / n);
+  },
+  // Entropia normalizada em [0,1]: 1 = incerteza máxima (uniforme).
+  entropy(ps) {
+    const n = ps.length;
+    if (n < 2) return 0;
+    const tot = ps.reduce((s, p) => s + p, 0) || 1;
+    const h = ps.reduce((s, p) => {
+      const q = p / tot;
+      return q > 0 ? s - q * Math.log2(q) : s;
+    }, 0);
+    return h / Math.log2(n);
+  },
+};
+
+// Lê histórico de time (t.hp: mais recente primeiro) e devolve série cronológica de VPI.
+function _seriesFromTeam(t) {
+  const hp = (t && t.hp) || [];
+  const s = hp.map(h => h.vp).filter(v => typeof v === 'number').reverse();
+  if (t && typeof t.vpi === 'number') s.push(t.vpi);
+  return s;
+}
 
 const IND = {
 
+  MATH,
+
   // ═══════════════════════════════════════════════════════
   // 1. VPI — Value Performance Index
-  // Fórmula proprietária Cardinal Protocol
-  // Combina performance ofensiva, defensiva e disponibilidade
+  // v0.2: VPI = clip(50 + 15·(VPI_ajust − μ_pos)/σ_pos, 0, 100)
+  // Interino (sem eventos por partida): mantém média ponderada anterior.
   // ═══════════════════════════════════════════════════════
   VPI: {
     name: 'Value Performance Index',
-    tier: 'VIEWER',
-    formula: `
-      VPI = 0.40×OFF + 0.25×DEF + 0.20×DISP + 0.15×IMP
-      
-      OFF  = (Gols×2 + Assist + xG_contrib) / (Partidas×90) × 100
-      DEF  = (1 - GolsSofridos/PartCasa) × 100  [para times]
-             (Passes%-60)/40 × 100               [para atletas def]
-      DISP = Minutos / MinutosMaximos × 100
-      IMP  = (VitóriasRecentes/5) × 100
-    `,
+    formula_version: 'v0.2',
+    weights: { G: 15, A: 10, PD: 5, D: 4, FD: 3, FP: 2, CA: 2, PE: -3 }, // PROVISÓRIO (pesos do manual v0.2)
+    MIN_MINUTES: 900,
+    // Bruto por 90 min a partir de contagens de eventos.
+    bruto90(ev, minutos) {
+      if (!minutos || minutos < this.MIN_MINUTES) return { value: null, insufficient: true };
+      const w = this.weights;
+      const soma = Object.keys(w).reduce((s, k) => s + w[k] * (ev[k] || 0), 0);
+      return { value: soma * 90 / minutos, insufficient: false };
+    },
+    // Normaliza por liga×posição (μ e σ vindos da base de referência).
+    normalize(bruto90Ajust, mu, sigma) {
+      if (!sigma) return 50;
+      return MATH.clip(50 + 15 * (bruto90Ajust - mu) / sigma, 0, 100);
+    },
+    // Interino: VPI_ajust / 120 × 100 (manual v0.2), usado enquanto não há μ/σ.
+    interim(bruto90Ajust) {
+      return MATH.clip(bruto90Ajust / 120 * 100, 0, 100);
+    },
     calc(entity, isTeam = true) {
-      if (isTeam) return this._calcTeam(entity);
-      return this._calcAthlete(entity);
+      return isTeam ? this._calcTeam(entity) : this._calcAthlete(entity);
     },
     _calcTeam(t) {
       const athl = t.athletes || [];
-      const n    = athl.length || 1;
-      // OFF: média de contribuição ofensiva do elenco
-      const off  = athl.reduce((s, a) => s + (a.gols * 2 + a.ass) / Math.max(a.min / 90, 1), 0) / n;
+      const n = athl.length || 1;
+      const off = athl.reduce((s, a) => s + (a.gols * 2 + a.ass) / Math.max(a.min / 90, 1), 0) / n;
       const offN = Math.min(off * 8, 100);
-      // DEF: inverso do PBI médio
-      const pbiAvg = athl.reduce((s, a) => s + a.pbi, 0) / n;
+      const pbiAvg = athl.length ? athl.reduce((s, a) => s + (a.pbi ?? 50), 0) / n : 50;
       const defN = Math.max(100 - pbiAvg * 1.8, 0);
-      // DISP: % minutos jogados vs máximo possível
       const dispN = athl.reduce((s, a) => s + Math.min(a.min / 3060, 1), 0) / n * 100;
-      // IMP: momentum baseado em histórico de partidas
-      const hp  = t.hp || [];
-      const wins = hp.filter(h => {
-        const [g1, g2] = h.pl.split('-').map(Number);
-        return g1 > g2;
-      }).length;
+      const hp = t.hp || [];
+      const wins = hp.filter(h => { const [a, b] = h.pl.split('-').map(Number); return a > b; }).length;
       const impN = hp.length ? (wins / hp.length) * 100 : 60;
-
       const vpi = 0.40 * offN + 0.25 * defN + 0.20 * dispN + 0.15 * impN;
-      return Math.round(Math.min(Math.max(vpi, 0), 100) * 10) / 10;
+      return Math.round(MATH.clip(vpi, 0, 100) * 10) / 10;
     },
     _calcAthlete(a) {
       const partidas = Math.max(a.min / 90, 1);
-      // OFF: gols + assist por 90 min, normalizado
-      const offRaw = (a.gols * 2 + a.ass) / partidas;
-      const offN   = Math.min(offRaw * 12, 100);
-      // DEF: ausência de lesões recentes (usando PBI invertido)
-      const defN   = Math.max(100 - a.pbi * 2, 0);
-      // DISP: % minutos
-      const dispN  = Math.min(a.min / 3060 * 100, 100);
-      // IMP: histórico de partidas do atleta
+      const offN = Math.min((a.gols * 2 + a.ass) / partidas * 12, 100);
+      const defN = Math.max(100 - (a.pbi ?? 50) * 2, 0);
+      const dispN = Math.min(a.min / 3060 * 100, 100);
       const matches = a.matches || [];
-      const impN   = matches.length
+      const impN = matches.length
         ? matches.reduce((s, m) => s + (m.v || 70), 0) / matches.length
-        : a.vpi;
-
+        : (a.vpi ?? 70);
       const vpi = 0.40 * offN + 0.25 * defN + 0.20 * dispN + 0.15 * impN;
-      return Math.round(Math.min(Math.max(vpi, 0), 100) * 10) / 10;
+      return Math.round(MATH.clip(vpi, 0, 100) * 10) / 10;
     },
   },
 
   // ═══════════════════════════════════════════════════════
-  // 2. PBI — Performance-to-Burn Index
-  // Mede ineficiência: lesões × carga de trabalho
-  // Quanto MENOR, melhor
+  // 2. PBI — Performance-to-Burn Index (v0.2). Quanto MENOR, melhor.
+  // CM = ½[min(100,100·m7/630) + min(100,100·m14/1260)]   carga (minutos 7 e 14 dias)
+  // IM = ½[min(100,50·d/11)  + min(100,50·s/25)]          intensidade (d, s: ver manual)
+  // FAD = 100 − RV ; RV = max(0, 100 − 30[dias<3] − 20[viagem>4h] − 20[sono ruim] − 15[fuso>3h])
+  // PBI = 0.40·CM + 0.35·IM + 0.25·FAD                      PROVISÓRIO (pesos)
   // ═══════════════════════════════════════════════════════
   PBI: {
     name: 'Performance-to-Burn Index',
-    tier: 'VIEWER',
-    formula: `
-      PBI = (DiasLesão×0.5 + LesõesN×3 + CargaAcima×2) / MinutosTotais × 1000
-      
-      DiasLesão  = soma total de dias fora por lesão (temporada)
-      LesõesN    = número de episódios de lesão
-      CargaAcima = max(0, Minutos - 2500) / 100  [carga excessiva]
-    `,
+    formula_version: 'v0.2',
+    rv({ diasDescanso = 7, viagemH = 0, sonoRuim = false, fusoH = 0 } = {}) {
+      return MATH.clip(100
+        - 30 * (diasDescanso < 3 ? 1 : 0)
+        - 20 * (viagemH > 4 ? 1 : 0)
+        - 20 * (sonoRuim ? 1 : 0)
+        - 15 * (fusoH > 3 ? 1 : 0), 0, 100);
+    },
+    v02({ m7, m14, d, s, rv }) {
+      const cm = 0.5 * (MATH.clip(100 * m7 / 630) + MATH.clip(100 * m14 / 1260));
+      const im = 0.5 * (MATH.clip(50 * d / 11) + MATH.clip(50 * s / 25));
+      const fad = 100 - rv;
+      return MATH.clip(0.40 * cm + 0.35 * im + 0.25 * fad);
+    },
+    // Compatível com a chamada antiga: usa a.load ({m7,m14,d,s,rv}) se existir.
+    // Sem dados de carga, devolve neutro (50) e marca insuficiente.
     calc(a) {
-      const inj       = a.inj || [];
-      const diasLesao = inj.reduce((s, i) => s + parseInt(i.dur) || 0, 0);
-      const nLesoes   = inj.length;
-      const cargaAcima = Math.max(0, a.min - 2500) / 100;
-      const raw = (diasLesao * 0.5 + nLesoes * 3 + cargaAcima * 2) / Math.max(a.min, 1) * 1000;
-      return Math.round(Math.min(Math.max(raw, 0), 50) * 10) / 10;
+      if (!a || !a.load) return { value: 50, insufficient: true };
+      return { value: Math.round(this.v02(a.load) * 10) / 10, insufficient: false };
     },
     calcTeam(t) {
       const athl = t.athletes || [];
-      if (!athl.length) return t.pbi;
-      return Math.round(
-        athl.reduce((s, a) => s + IND.PBI.calc(a), 0) / athl.length * 10
-      ) / 10;
+      const vals = athl.map(a => this.calc(a)).filter(r => !r.insufficient).map(r => r.value);
+      if (!vals.length) return { value: t.pbi ?? 50, insufficient: true };
+      return { value: Math.round(MATH.mean(vals) * 10) / 10, insufficient: false };
     },
   },
 
   // ═══════════════════════════════════════════════════════
-  // 3. KII — Key Intelligence Index
-  // Mede gap entre valor real e percepção de mercado
-  // Alta KII = mercado subestima o ativo
+  // 3. KII — Injury-proneness (v0.2). Alto = mais propenso a lesão.
+  // H = min(100, 100·dias/365) ; F = min(100, 20·lesões)
+  // KII = 0.40·H + 0.30·F + 0.20·T + 0.10·P   (T, P: tabelas do manual — PROVISÓRIO, default 0)
   // ═══════════════════════════════════════════════════════
   KII: {
-    name: 'Key Intelligence Index',
-    tier: 'VIEWER',
-    formula: `
-      KII = (VPI_calculado - VPI_mercado) / VPI_mercado × 100
-      
-      Se KII > 0: ativo SUBPRECIFICADO → sinal de compra
-      Se KII < 0: ativo SOBREPRECIFICADO → sinal de cautela
-      
-      VPI_mercado = proxy via odds de transferência + cobertura midiática
-    `,
-    calc(t, vpiCalculado) {
-      // Proxy de VPI de mercado: média de calls do ANR
-      const calls = t.calls || [];
-      if (!calls.length) return t.kii || 0;
-      const mktVPI = calls.reduce((s, c) => {
-        const n = parseFloat(c.target?.replace('VPI ', '') || 70);
-        return s + n;
-      }, 0) / calls.length;
-      const raw = (vpiCalculado - mktVPI) / mktVPI * 100;
-      return Math.round(raw * 10) / 10;
+    name: 'Injury-proneness Index',
+    formula_version: 'v0.2',
+    v02({ dias = 0, lesoes = 0, T = 0, P = 0 } = {}) {
+      const H = MATH.clip(100 * dias / 365);
+      const F = MATH.clip(20 * lesoes);
+      return Math.round((0.40 * H + 0.30 * F + 0.20 * MATH.clip(T) + 0.10 * MATH.clip(P)) * 10) / 10;
+    },
+    calc(t) {
+      const athl = (t && t.athletes) || [];
+      if (!athl.length) return { value: 0, insufficient: true };
+      const vals = athl.map(a => {
+        const inj = a.inj || [];
+        const dias = inj.reduce((s, i) => s + (parseInt(i.dur, 10) || 0), 0);
+        return this.v02({ dias, lesoes: inj.length });
+      });
+      return { value: Math.round(MATH.mean(vals) * 10) / 10, insufficient: false };
     },
   },
 
   // ═══════════════════════════════════════════════════════
-  // 4. RSI — Relative Strength Index (adaptado)
-  // Fórmula Wilder aplicada a série de VPI (14 períodos)
+  // 4. RSI(14) — Wilder sobre série de VPI. Mínimo 10 variações (PROVISÓRIO).
   // ═══════════════════════════════════════════════════════
   RSI: {
     name: 'Relative Strength Index',
-    tier: 'PROFESSIONAL',
-    formula: `
-      RSI(14) = 100 - 100 / (1 + RS)
-      RS = Média(ganhos VPI, 14 períodos) / Média(perdas VPI, 14 períodos)
-      
-      Ganho = variação positiva de VPI entre partidas
-      Perda = variação negativa de VPI entre partidas (valor absoluto)
-      
-      RSI > 70: sobrecomprado — risk de mean reversion
-      RSI < 30: sobrevendido — oportunidade de entrada
-    `,
+    formula_version: 'v0.2',
+    N: 14,
+    MIN_CHANGES: 10,
     calc(serie) {
-      // serie = array de VPI por partida, do mais antigo ao mais recente
-      if (!serie || serie.length < 2) return 50;
-      const period = Math.min(14, serie.length - 1);
-      const changes = [];
-      for (let i = 1; i < serie.length; i++) {
-        changes.push(serie[i] - serie[i - 1]);
+      if (!serie || serie.length < this.MIN_CHANGES + 1) return { value: 50, insufficient: true };
+      const n = Math.min(this.N, serie.length - 1);
+      const ch = [];
+      for (let i = 1; i < serie.length; i++) ch.push(serie[i] - serie[i - 1]);
+      const first = ch.slice(0, n);
+      let ag = first.filter(c => c > 0).reduce((s, v) => s + v, 0) / n;
+      let al = first.filter(c => c < 0).reduce((s, v) => s - v, 0) / n;
+      for (let i = n; i < ch.length; i++) {
+        const g = Math.max(ch[i], 0), l = Math.max(-ch[i], 0);
+        ag = (ag * (n - 1) + g) / n;
+        al = (al * (n - 1) + l) / n;
       }
-      const recent = changes.slice(-period);
-      const gains  = recent.filter(c => c > 0);
-      const losses = recent.filter(c => c < 0).map(c => Math.abs(c));
-      const avgGain = gains.length  ? gains.reduce((s, v) => s + v, 0)  / period : 0.001;
-      const avgLoss = losses.length ? losses.reduce((s, v) => s + v, 0) / period : 0.001;
-      const rs  = avgGain / avgLoss;
-      const rsi = 100 - 100 / (1 + rs);
-      return Math.round(rsi * 10) / 10;
+      const rsi = (al === 0 && ag === 0) ? 50 : al === 0 ? 100 : 100 - 100 / (1 + ag / al);
+      return { value: Math.round(rsi * 10) / 10, insufficient: false };
     },
-    calcFromTeam(t) {
-      const hp    = t.hp || [];
-      const serie = hp.map(h => h.vp).reverse(); // cronológico
-      // Adicionar VPI atual como ponto mais recente
-      serie.push(t.vpi);
-      return this.calc(serie);
-    },
+    // Número inteiro para as telas (compatibilidade): devolve só o valor.
+    calcFromTeam(t) { return this.calc(_seriesFromTeam(t)).value; },
+    calcValue(serie) { return this.calc(serie).value; },
     label(rsi) {
       if (rsi >= 70) return { txt: 'SOBRECOMPRADO', col: 'var(--r1)' };
-      if (rsi <= 30) return { txt: 'SOBREVENDIDO',  col: 'var(--g1)' };
+      if (rsi <= 30) return { txt: 'SOBREVENDIDO', col: 'var(--g1)' };
       return { txt: 'NEUTRO', col: 'var(--a1)' };
     },
   },
 
   // ═══════════════════════════════════════════════════════
-  // 5. TDM — Transferência de Domínio de Mercado
-  // Avalia posição competitiva e trajetória de valor
+  // 5. TDM — MACD sobre VPI: TDM = EMA7 − EMA14 ; SINAL = EMA5(TDM) ; HIST = TDM − SINAL
+  // Rótulos: GOLDEN (cruza para cima), DEATH (cruza para baixo),
+  //          ACTIVE (TDM>0 e HIST>0), RISING (TDM≤0 e HIST>0), STABLE, N/A
   // ═══════════════════════════════════════════════════════
   TDM: {
     name: 'Transferência de Domínio de Mercado',
-    tier: 'PROFESSIONAL',
-    formula: `
-      TDM = f(VPI_trend, Rating, Win%, ValorElenco, TitulasRecentes)
-      
-      GOLDEN  → VPI > 80 + Rating BUY + Win% > 65% + Título nos últimos 2 anos
-      ACTIVE  → VPI > 75 + Rating BUY + Win% > 55%
-      RISING  → VPI crescente por 3+ partidas + Rating ≥ HOLD
-      STABLE  → VPI estável ±3% + Rating HOLD
-      N/A     → VPI < 60 ou Rating SELL
-    `,
+    formula_version: 'v0.2',
+    detail(serie) {
+      const e7 = MATH.emaSeries(serie, 7);
+      const e14 = MATH.emaSeries(serie, 14);
+      const tdmS = e7.map((v, i) => (v == null || e14[i] == null) ? null : v - e14[i]);
+      const valid = tdmS.filter(v => v != null);
+      const sig = MATH.emaSeries(valid, 5);
+      if (valid.length < 5 || sig[sig.length - 1] == null) {
+        return { insufficient: true, label: 'N/A', tdm: null, signal: null, hist: null };
+      }
+      const tdm = valid[valid.length - 1], sg = sig[sig.length - 1];
+      const pT = valid[valid.length - 2], pS = sig[sig.length - 2];
+      const hist = tdm - sg;
+      let label;
+      if (pT <= pS && tdm > sg) label = 'GOLDEN';
+      else if (pT >= pS && tdm < sg) label = 'DEATH';
+      else if (tdm > 0 && hist > 0) label = 'ACTIVE';
+      else if (tdm <= 0 && hist > 0) label = 'RISING';
+      else if (Math.abs(tdm) < 1) label = 'STABLE';
+      else label = 'N/A';
+      return { insufficient: false, label, tdm, signal: sg, hist };
+    },
     calc(t) {
-      const hp   = t.hp || [];
-      const wins = hp.filter(h => {
-        const [g1, g2] = h.pl.split('-').map(Number);
-        return g1 > g2;
-      }).length;
-      const winPct = hp.length ? wins / hp.length * 100 : 50;
-
-      // Tendência: VPI cresceu nas últimas 3 partidas?
-      const growing = hp.length >= 3 &&
-        hp[0].vp > hp[1].vp && hp[1].vp > hp[2].vp;
-
-      if (t.vpi >= 80 && t.rating === 'BUY' && winPct >= 65) return 'GOLDEN';
-      if (t.vpi >= 75 && t.rating === 'BUY' && winPct >= 55) return 'ACTIVE';
-      if (growing && t.rating !== 'SELL' && t.vpi >= 65)     return 'RISING';
-      if (t.vpi >= 60 && t.rating === 'HOLD')                 return 'STABLE';
-      return 'N/A';
+      return this.detail(_seriesFromTeam(t)).label;
     },
     color(tdm) {
-      return { GOLDEN:'var(--a1)', ACTIVE:'var(--g1)', RISING:'var(--g2)',
-               STABLE:'var(--t3)', 'N/A':'var(--r1)' }[tdm] || 'var(--t4)';
+      return { GOLDEN: 'var(--a1)', ACTIVE: 'var(--g1)', RISING: 'var(--g2)',
+               STABLE: 'var(--t3)', DEATH: 'var(--r2)', 'N/A': 'var(--r1)' }[tdm] || 'var(--t4)';
+    },
+  },
+
+  // ═══════════════════════════════════════════════════════
+  // SINAL — Sharpe de variações de VPI. Mínimo 1800 min (≈20 jogos, usa nº de jogos × 90).
+  // SINAL = clip(50 + 25·Sharpe, 0, 100)
+  // ═══════════════════════════════════════════════════════
+  SINAL: {
+    MIN_MINUTES: 1800,
+    calc(serie) {
+      const games = serie.length;
+      if (games * 90 < this.MIN_MINUTES) return { value: 50, insufficient: true };
+      const r = [];
+      for (let i = 1; i < serie.length; i++) r.push(serie[i] - serie[i - 1]);
+      const sd = MATH.std(r);
+      const sharpe = sd ? MATH.mean(r) / sd : 0;
+      return { value: Math.round(MATH.clip(50 + 25 * sharpe) * 10) / 10, insufficient: false };
+    },
+  },
+
+  // REVERSÃO — Z-score do último VPI na janela de 38 jogos. REV = clip(50 − 20·Z, 0, 100)
+  REVERSAO: {
+    N: 38, MIN_GAMES: 10,
+    calc(serie) {
+      if (serie.length < this.MIN_GAMES) return { value: 50, insufficient: true };
+      const w = serie.slice(-this.N);
+      const sd = MATH.std(w);
+      const z = sd ? (w[w.length - 1] - MATH.mean(w)) / sd : 0;
+      return { value: Math.round(MATH.clip(50 - 20 * z) * 10) / 10, insufficient: false, z };
+    },
+  },
+
+  // MOMENTUM — média de 3 condições: EMA5>EMA10, EMA10>EMA20, inclinação de EMA5 > 0. Escala 0–100.
+  MOMENTUM: {
+    calc(serie) {
+      const e5 = MATH.emaSeries(serie, 5), e10 = MATH.emaSeries(serie, 10), e20 = MATH.emaSeries(serie, 20);
+      const i = serie.length - 1;
+      if (serie.length < 20 || e20[i] == null) return { value: 50, insufficient: true };
+      const b1 = e5[i] > e10[i] ? 1 : 0;
+      const b2 = e10[i] > e20[i] ? 1 : 0;
+      const b3 = e5[i] > e5[i - 1] ? 1 : 0;
+      return { value: Math.round((b1 + b2 + b3) / 3 * 1000) / 10, insufficient: false };
+    },
+  },
+
+  // HMM — filtro forward com 4 estados (centros 20/50/70/90, σ=12, persistência 0,8).
+  // Score = Σ P(estado_k | observações)·centro_k. PROVISÓRIO (parâmetros não estimados).
+  HMM: {
+    centers: [20, 50, 70, 90], sigma: 12, stay: 0.8, MIN_GAMES: 10,
+    calc(serie) {
+      const K = this.centers.length;
+      if (serie.length < this.MIN_GAMES) return { value: 50, insufficient: true };
+      const off = (1 - this.stay) / (K - 1);
+      const gauss = (x, m) => Math.exp(-0.5 * ((x - m) / this.sigma) ** 2);
+      let alpha = this.centers.map(() => 1 / K);
+      for (const x of serie) {
+        const pred = this.centers.map((_, k) =>
+          alpha.reduce((s, a, j) => s + a * (j === k ? this.stay : off), 0));
+        const un = pred.map((p, k) => p * gauss(x, this.centers[k]));
+        const tot = un.reduce((s, v) => s + v, 0) || 1;
+        alpha = un.map(v => v / tot);
+      }
+      const score = alpha.reduce((s, p, k) => s + p * this.centers[k], 0);
+      return { value: Math.round(score * 10) / 10, insufficient: false, posterior: alpha };
+    },
+  },
+
+  // ═══════════════════════════════════════════════════════
+  // SIT-QUANT — composto v0.2 (pesos PROVISÓRIOS):
+  // 0.25·SINAL + 0.20·REVERSÃO + 0.30·MOMENTUM + 0.25·HMM
+  // Componentes insuficientes saem do cálculo e os pesos são renormalizados (flag).
+  // ═══════════════════════════════════════════════════════
+  SIT_QUANT: {
+    name: 'SIT-QUANT — Composto v0.2',
+    formula_version: 'v0.2',
+    weights: { SINAL: 0.25, REVERSAO: 0.20, MOMENTUM: 0.30, HMM: 0.25 },
+    calc(t) {
+      const serie = _seriesFromTeam(t);
+      const comp = {
+        SINAL: IND.SINAL.calc(serie),
+        REVERSAO: IND.REVERSAO.calc(serie),
+        MOMENTUM: IND.MOMENTUM.calc(serie),
+        HMM: IND.HMM.calc(serie),
+      };
+      const avail = Object.keys(this.weights).filter(k => !comp[k].insufficient);
+      const wsum = avail.reduce((s, k) => s + this.weights[k], 0);
+      const score = wsum
+        ? Math.round(avail.reduce((s, k) => s + this.weights[k] * comp[k].value, 0) / wsum * 10) / 10
+        : 0;
+      const rating = !wsum ? 'N/D'
+        : score >= 90 ? 'AAA' : score >= 80 ? 'AA'
+        : score >= 70 ? 'A' : score >= 60 ? 'BB' : 'B';
+      return {
+        score, rating,
+        insufficient: avail.length < Object.keys(this.weights).length,
+        components: Object.fromEntries(Object.keys(comp).map(k => [k, comp[k].value])),
+        used: avail,
+        games: serie.length,
+        minutes: serie.length * 90,
+      };
     },
   },
 
@@ -233,7 +360,6 @@ const IND = {
   // ═══════════════════════════════════════════════════════
   GRAHAM: {
     name: 'Graham — Valor Intrínseco',
-    tier: 'PROFESSIONAL',
     formula: `
       VI = EPS_desportivo × (8.5 + 2×G) × (4.4/Y)
       
@@ -295,7 +421,6 @@ const IND = {
   // ═══════════════════════════════════════════════════════
   BUFFETT: {
     name: 'Buffett — Qualidade de Franquia',
-    tier: 'DIAMOND',
     formula: `
       MOAT = 0.25×MARCA + 0.25×RECEITA + 0.20×FIDELIDADE + 0.20×INFRA + 0.10×GESTAO
       
@@ -351,7 +476,6 @@ const IND = {
   // ═══════════════════════════════════════════════════════
   BLACKROCK: {
     name: 'BlackRock — Risco Sistêmico',
-    tier: 'DIAMOND',
     formula: `
       RISK_SCORE = Σ(wi × βi × |ΔFatori|)
       
@@ -414,7 +538,6 @@ const IND = {
   // ═══════════════════════════════════════════════════════
   NASH: {
     name: 'Nash — Equilíbrio Estratégico',
-    tier: 'DIAMOND',
     formula: `
       NASH_SCORE = f(Dominância, Estabilidade, MixedStrategy)
       
@@ -459,76 +582,11 @@ const IND = {
   },
 
   // ═══════════════════════════════════════════════════════
-  // 10. JUNG — Psicometria Esportiva (Arquétipos)
-  // Perfil psicológico do ativo com base em padrões observáveis
-  // ═══════════════════════════════════════════════════════
-  JUNG: {
-    name: 'Jung — Perfil Psicométrico',
-    tier: 'DIAMOND',
-    formula: `
-      Mapeamento em 4 dimensões (MBTI adaptado ao esporte):
-      
-      E/I → Extroversão tática: pressão alta(E) vs bloco baixo(I)
-      S/N → Sensação vs Intuição: dado(S) vs intuição do técnico(N)
-      T/F → Thinking vs Feeling: eficiência pura(T) vs estilo(F)
-      J/P → Julgamento vs Percepção: estruturado(J) vs adaptável(P)
-      
-      Mapeia para arquétipo Jung:
-      Herói · Sábio · Explorador · Amante · Guerreiro · Criador
-    `,
-    calc(t, sentimentoMedia = null) {
-      const athl  = t.athletes || [];
-      const style = (t.style || '').toLowerCase();
-
-      // E/I: pressing alto = extrovertido
-      const ei = style.includes('press') || style.includes('alta pressão') ? 'E' : 'I';
-      // S/N: data-driven (VPI/PBI ricos) vs intuição
-      const sn = t.kii < 10 ? 'N' : 'S';
-      // T/F: eficiência (baixo PBI) vs estilo
-      const tf = t.pbi < 20 ? 'T' : 'F';
-      // J/P: consistência de resultados
-      const hp   = t.hp || [];
-      const vpiStd = hp.length > 1
-        ? Math.sqrt(hp.reduce((s,h) => s+(h.vp-(hp.reduce((a,b)=>a+b.vp,0)/hp.length))**2, 0)/hp.length)
-        : 5;
-      const jp = vpiStd < 3 ? 'J' : 'P';
-
-      const tipo  = ei + sn + tf + jp;
-      const arqs  = {
-        ESTJ:'Guardião', ISTJ:'Inspetor', ESTP:'Promotor', ISTP:'Artesão',
-        ESFJ:'Provedor',  ISFJ:'Protetor', ESFP:'Performer', ISFP:'Compositor',
-        ENTJ:'Comandante',INTJ:'Arquiteto',ENTP:'Inventor',  INTP:'Arquiteto',
-        ENFJ:'Professor', INFJ:'Conselheiro',ENFP:'Campeão', INFP:'Curador',
-      };
-      const arq   = arqs[tipo] || 'Estrategista';
-      let score = Math.round(
-        (ei==='E'?60:40)*0.25 + (tf==='T'?70:50)*0.25 +
-        (jp==='J'?65:55)*0.25 + (sn==='S'?60:70)*0.25
-      );
-
-      // ── Modificador de Sentimento de Mídia ──────────────
-      // Se NEWS module disponível e sentimento carregado,
-      // ajusta o score Jung e adiciona contexto midiático
-      let mediaModificador = null;
-      if (sentimentoMedia && window.NEWS) {
-        const mod = window.NEWS.getJungModificador(tipo, sentimentoMedia.trend);
-        mediaModificador = mod;
-        // Ajustar score baseado no sentimento
-        if (sentimentoMedia.trend === 'positivo') score = Math.min(score + 8, 100);
-        if (sentimentoMedia.trend === 'negativo') score = Math.max(score - 12, 0);
-      }
-
-      return { tipo, arq, score, ei, sn, tf, jp, mediaModificador, sentimentoMedia };
-    },
-  },
-
-  // ═══════════════════════════════════════════════════════
   // 11. FEYNMANN — Modelagem Física (Eficiência Energética)
   // Inspirado em Feynman: sistemas físicos tendem ao mínimo de energia
   // ═══════════════════════════════════════════════════════
   FEYNMANN: {
     name: 'Feynmann — Eficiência de Sistema',
-    tier: 'DIAMOND',
     formula: `
       EFF = Output / Input × EntropyPenalty
       
@@ -578,7 +636,6 @@ const IND = {
   // ═══════════════════════════════════════════════════════
   SCHRODINGER: {
     name: 'Schrödinger — Análise Probabilística',
-    tier: 'DIAMOND',
     formula: `
       Superposição de estados:
       P(UP)   = P(VPI aumenta próximo ciclo)
@@ -635,76 +692,11 @@ const IND = {
     },
   },
 
-  // ═══════════════════════════════════════════════════════
-  // 13. SIT-QUANT — Modelo Proprietário Cardinal Protocol
-  // Composição ponderada de todos os indicadores
-  // ═══════════════════════════════════════════════════════
-  SIT_QUANT: {
-    name: 'SIT-QUANT — Cardinal Composite',
-    tier: 'DIAMOND',
-    formula: `
-      SIT-QUANT = Σ(wi × Indicadori)
-      
-      Pesos por tier:
-      VPI      × 0.25  (base)
-      RSI      × 0.10  (momentum)
-      GRAHAM   × 0.15  (valor)
-      BUFFETT  × 0.12  (qualidade)
-      BLACKROCK× 0.10  (risco inverso)
-      NASH     × 0.10  (estratégia)
-      FEYNMANN × 0.08  (eficiência)
-      TDM      × 0.10  (posição)
-      
-      Score final: 0–100
-      AAA > 90  ·  AA 80-90  ·  A 70-80  ·  BB 60-70  ·  B < 60
-    `,
-    calc(t) {
-      const vpi      = IND.VPI.calc(t, true);
-      const rsi      = IND.RSI.calcFromTeam(t);
-      const graham   = IND.GRAHAM.calc(t);
-      const buffett  = IND.BUFFETT.calc(t);
-      const black    = IND.BLACKROCK.calc(t);
-      const nash     = IND.NASH.calc(t);
-      const feyn     = IND.FEYNMANN.calc(t);
-      const tdmScore = { GOLDEN:100, ACTIVE:80, RISING:65, STABLE:50, 'N/A':20 }[t.tdm] || 50;
-
-      // BLACKROCK: risco invertido (menor risco = maior score)
-      const blackInv = 100 - black.score;
-
-      const quant =
-        vpi * 0.25 +
-        rsi * 0.10 +
-        graham.vi * 0.15 / 1.5 +  // normalizar
-        buffett.score * 0.12 +
-        blackInv * 0.10 +
-        nash.score * 0.10 +
-        feyn.score * 0.08 +
-        tdmScore * 0.10;
-
-      const score = Math.min(Math.max(Math.round(quant * 10) / 10, 0), 100);
-      const rating = score >= 90 ? 'AAA' : score >= 80 ? 'AA' :
-                     score >= 70 ? 'A'   : score >= 60 ? 'BB' : 'B';
-
-      return {
-        score, rating,
-        breakdown: {
-          vpi, rsi,
-          graham: Math.round(graham.vi * 10) / 10,
-          buffett: buffett.score,
-          blackrock: Math.round(blackInv),
-          nash: nash.score,
-          feynmann: feyn.score,
-          tdm: tdmScore,
-        },
-      };
-    },
-  },
 
   // ═══════════════════════════════════════════════════════
-  // API INTEGRATIONS
+  // API — apenas câmbio (open.er-api.com, sem chave). Fontes de partidas: em verificação.
   // ═══════════════════════════════════════════════════════
   API: {
-    // Taxa de câmbio real (ExchangeRate-API — grátis, sem auth)
     async getFX() {
       try {
         const r = await fetch('https://open.er-api.com/v6/latest/USD');
@@ -716,95 +708,71 @@ const IND = {
           GBPBRL: d.rates.BRL / d.rates.GBP,
           EURUSD: 1 / d.rates.EUR,
           SARBRL: d.rates.BRL / d.rates.SAR,
-          source:  'open.er-api.com',
+          source: 'open.er-api.com',
           updated: new Date().toLocaleTimeString('pt-BR'),
         };
       } catch (e) {
         console.warn('[SIT] FX API offline — usando dados locais:', e.message);
-        return null;  // fallback para sit-db.js FX_BASE
-      }
-    },
-
-    // Dados de competição — Football-Data.org (tier free)
-    async getStandings(competitionId = 'BSA') {
-      // BSA = Brasileirão, PD = La Liga, PL = Premier League
-      // Requires API key — https://www.football-data.org/client/register
-      const KEY = localStorage.getItem('sit_fd_apikey') || '';
-      if (!KEY) return null;
-      try {
-        const r = await fetch(
-          `https://api.football-data.org/v4/competitions/${competitionId}/standings`,
-          { headers: { 'X-Auth-Token': KEY } }
-        );
-        if (!r.ok) throw new Error('FD API ' + r.status);
-        return await r.json();
-      } catch (e) {
-        console.warn('[SIT] Football-Data API:', e.message);
         return null;
       }
-    },
-
-    // TheSportsDB — dados de time (grátis, sem auth)
-    async getTeamInfo(teamName) {
-      try {
-        const r = await fetch(
-          `https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t=${encodeURIComponent(teamName)}`
-        );
-        if (!r.ok) throw new Error('SportsDB error');
-        const d = await r.json();
-        return d.teams?.[0] || null;
-      } catch (e) {
-        console.warn('[SIT] SportsDB:', e.message);
-        return null;
-      }
-    },
-
-    // Verificar se APIs estão disponíveis (usa em localhost)
-    async checkConnectivity() {
-      const results = {};
-      try {
-        const r = await fetch('https://open.er-api.com/v6/latest/USD', { signal: AbortSignal.timeout(3000) });
-        results.fx = r.ok;
-      } catch { results.fx = false; }
-      try {
-        const r = await fetch('https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t=Flamengo', { signal: AbortSignal.timeout(3000) });
-        results.sportsdb = r.ok;
-      } catch { results.sportsdb = false; }
-      return results;
     },
   },
 
   // ═══════════════════════════════════════════════════════
-  // CALC ALL — Calcula todos os 13 para um time
+  // CALC ALL — metadados: fórmula, jogos, minutos, indicadores insuficientes e provisórios
+  // Chaves numéricas mantidas para compatibilidade com as telas.
   // ═══════════════════════════════════════════════════════
   calcAll(t, anrData = null) {
-    const vpi       = this.VPI.calc(t, true);
-    const pbi       = this.PBI.calcTeam(t);
-    const kii       = this.KII.calc(anrData || t, vpi);
-    const rsi       = this.RSI.calcFromTeam(t);
-    const tdm       = this.TDM.calc(t);
-    const graham    = this.GRAHAM.calc(t);
-    const buffett   = this.BUFFETT.calc(t);
-    const blackrock = this.BLACKROCK.calc(t);
-    const nash      = this.NASH.calc(t);
-    const jung      = this.JUNG.calc(t);
-    const feynmann  = this.FEYNMANN.calc(t);
-    const schro     = this.SCHRODINGER.calc(t);
-    const quant     = this.SIT_QUANT.calc(t);
+    const serie = _seriesFromTeam(t);
+    const vpi = this.VPI.calc(t, true);
+    const pbiR = this.PBI.calcTeam(t);
+    const kiiR = this.KII.calc(t);
+    const rsiR = this.RSI.calc(serie);
+    const tdmD = this.TDM.detail(serie);
+    const quant = this.SIT_QUANT.calc(t);
 
-    return { vpi, pbi, kii, rsi, tdm, graham, buffett, blackrock, nash, jung, feynmann, schro, quant };
+    // Deferidos: mantidos apenas para compatibilidade; NÃO VALIDADOS.
+    const graham = this.GRAHAM.calc(t);
+    const buffett = this.BUFFETT.calc(t);
+    const blackrock = this.BLACKROCK.calc(t);
+    const nash = this.NASH.calc(t);
+    const feynmann = this.FEYNMANN.calc(t);
+    const schro = this.SCHRODINGER.calc(t);
+
+    const insufficient = [];
+    if (pbiR.insufficient) insufficient.push('pbi');
+    if (kiiR.insufficient) insufficient.push('kii');
+    if (rsiR.insufficient) insufficient.push('rsi');
+    if (tdmD.insufficient) insufficient.push('tdm');
+    if (quant.insufficient) insufficient.push('quant');
+
+    return {
+      vpi,
+      pbi: pbiR.value,
+      kii: kiiR.value,
+      rsi: rsiR.value,
+      tdm: tdmD.label,
+      graham, buffett, blackrock, nash, feynmann, schro,
+      quant,
+      meta: {
+        formula_version: 'v0.2',
+        games: serie.length,
+        minutes: serie.length * 90,
+        insufficient,
+        provisional: ['graham', 'buffett', 'blackrock', 'nash', 'feynmann', 'schro'],
+        vpi_mode: 'interino',
+        anr_used: !!anrData,
+      },
+    };
   },
 
-  // Calcula todos para um atleta
   calcAllAthlete(a) {
     const vpi = this.VPI._calcAthlete(a);
-    const pbi = this.PBI.calc(a);
-    const rsi = this.RSI.calc([...((a.matches||[]).map(m=>m.v||70)), a.vpi]);
+    const pbi = this.PBI.calc(a).value;
+    const rsi = this.RSI.calc([...((a.matches || []).map(m => m.v || 70)), a.vpi]).value;
     return { vpi, pbi, rsi };
   },
 };
 
-// Export
-if (typeof window !== 'undefined') {
-  window.IND = IND;
-}
+if (typeof window !== 'undefined') window.IND = IND;
+if (typeof module !== 'undefined' && module.exports) module.exports = IND;

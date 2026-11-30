@@ -380,7 +380,7 @@ if (session) {
   const kpis = [
     {label:'VPI MÉDIO GLOBAL', val:avgVPI+'%', sub:'13 indicadores ativos', color:'var(--g1)', pct:avgVPI},
     {label:'CLUBES MONITORADOS', val:keys.length, sub:'4 ligas · 8 países', color:'var(--c1)', pct:keys.length*8},
-    {label:'BUY CALLS', val:buys, sub:'Maestro · PROFESSIONAL+', color:'var(--g1)', pct:buys/keys.length*100},
+    {label:'BUY CALLS', val:buys, sub:'Maestro', color:'var(--g1)', pct:buys/keys.length*100},
     {label:'HOLD CALLS', val:holds, sub:'Aguardar catalisador', color:'var(--a1)', pct:holds/keys.length*100},
     {label:'SELL CALLS', val:sells, sub:'Reduzir exposição', color:'var(--r1)', pct:sells/keys.length*100},
     {label:'ATLETAS RASTREADOS', val:keys.reduce((s,k)=>s+(db[k].athletes||[]).length,0), sub:'VPI individual ativo', color:'var(--c1)', pct:75},

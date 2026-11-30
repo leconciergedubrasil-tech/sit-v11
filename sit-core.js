@@ -26,11 +26,6 @@ const SIT = {
     }
     return s;
   },
-  // Nível do plano
-  getPlan() {
-    const s = this.getSession();
-    return s ? s.level : 'VIEWER';
-  },
 
   // ── Navegação MPA ────────────────────────────────────────
   // O coração do terminal: cada comando abre uma PÁGINA real
@@ -134,7 +129,6 @@ const SIT = {
       <div class="menubar">
         ${menuHTML}
         <a class="mi" href="help.html">?</a>
-        <div id="mb-plan" class="mi plan">${s.level||'—'}</div>
         <div class="mi version">SIT v11 · CARDINAL</div>
       </div>
       <div class="topbar">
@@ -316,7 +310,6 @@ const SIT = {
           <span style="color:var(--a1);font-size:7px">○ CARREGANDO...</span>
         </div>
         ${extra || ''}
-        <div class="sb-item">PLANO <b>${s.level||'—'}</b></div>
         <div class="sb-item">USUÁRIO <b>${(s.user||'—').split('@')[0]}</b></div>
         <div class="sb-clock" id="sb-clk">--:--:--</div>
       </div>`;
@@ -327,7 +320,6 @@ const SIT = {
 document.addEventListener('keydown', e => {
   if (e.key === 'F1') { e.preventDefault(); SIT.go('MON'); return; }
   if (e.key === 'F2') { e.preventDefault(); SIT.go('HELP'); return; }
-  if (e.key === 'Escape') { document.getElementById('sit-upgrade-modal')?.remove(); return; }
   if (e.altKey) {
     if (!window.PANELS) return;
     const map = { n:'news', f:'fx', t:'teams', a:'alerts', w:'wei', k:'ticker' };

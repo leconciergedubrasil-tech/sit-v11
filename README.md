@@ -33,7 +33,6 @@ Settings → Secrets → Actions → New secret:
 |--------|-------|
 | `SUPABASE_URL` | URL do seu projeto Supabase |
 | `SUPABASE_KEY` | anon key do Supabase |
-| `FD_API_KEY` | key de football-data.org |
 | `CF_API_TOKEN` | Cloudflare API Token (para deploy automático) |
 | `CF_ACCOUNT_ID` | Cloudflare Account ID |
 

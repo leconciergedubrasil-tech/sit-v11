@@ -118,16 +118,6 @@ body{
       <input type="password" id="li-pass" value="cardinal2026">
     </div>
 
-    <div class="lf">
-      <label>Plano de Acesso</label>
-      <select id="li-plan">
-        <option value="VIEWER">VIEWER · R$290/mês · 5 indicadores</option>
-        <option value="PROFESSIONAL" selected>PROFESSIONAL · R$1.900/mês · 13 indicadores</option>
-        <option value="INSTITUTIONAL">INSTITUTIONAL · R$9.900/mês · API + DataBridge</option>
-        <option value="DIAMOND">DIAMOND · R$19.900/mês · WebSocket 0.2s</option>
-      </select>
-    </div>
-
     <button class="lbtn" onclick="doLogin()">ACESSAR TERMINAL &lt;GO&gt;</button>
 
     <div class="l-inds">
@@ -140,7 +130,6 @@ body{
       <span class="l-ind">BUFFETT</span>
       <span class="l-ind">BLACKROCK</span>
       <span class="l-ind">NASH</span>
-      <span class="l-ind">JUNG</span>
       <span class="l-ind">FEYNMANN</span>
       <span class="l-ind">SCHRÖDINGER</span>
       <span class="l-ind">SIT-QUANT</span>
@@ -158,21 +147,9 @@ body{
 const s = SIT.getSession();
 if (s && s.user) window.location.href = 'mon.html';
 
-// Habilitar indicadores pelo plano
-document.getElementById('li-plan').addEventListener('change', function() {
-  const plan = this.value;
-  const inds = document.querySelectorAll('.l-ind');
-  const limites = {VIEWER:5, PROFESSIONAL:6, INSTITUTIONAL:10, DIAMOND:13};
-  const lim = limites[plan] || 5;
-  inds.forEach((el,i) => {
-    el.classList.toggle('active', i < lim);
-  });
-});
-
 function doLogin() {
   const user  = document.getElementById('li-user').value.trim() || 'operador';
-  const level = document.getElementById('li-plan').value;
-  SIT.setSession({ user, level, loginAt:Date.now(), lastTeam:'FLA' });
+  SIT.setSession({ user, loginAt:Date.now(), lastTeam:'FLA' });
   window.location.href = 'mon.html';
 }
 document.addEventListener('keydown', e => {
