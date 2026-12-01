@@ -73,3 +73,18 @@ test('sit-news expõe window.NEWS com a API usada pelas telas', { skip }, async 
   assert.deepEqual(exc, []);
   assert.deepEqual(tipos, { buscarTime: 'function', buscarAtleta: 'function', renderPainel: 'function' });
 });
+
+test('site aberto: página abre sem nenhuma sessão, sem voltar ao login', { skip }, async () => {
+  const ctx = await browser.newContext();
+  const pg = await ctx.newPage();
+  const exc = [];
+  pg.on('pageerror', e => exc.push(e.message));
+  await pg.goto(BASE + 'mon.html', { waitUntil: 'load', timeout: 15000 });
+  await pg.waitForTimeout(800);
+  const url = pg.url();
+  const sessao = await pg.evaluate(() => localStorage.getItem('sit_session'));
+  await ctx.close();
+  assert.ok(url.endsWith('/mon.html'), `redirecionou para ${url}`);
+  assert.ok(sessao && sessao.includes('visitante'), 'sessão pública não criada');
+  assert.deepEqual(exc, []);
+});

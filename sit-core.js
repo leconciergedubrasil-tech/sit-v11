@@ -18,13 +18,13 @@ const SIT = {
     catch(e) {}
   },
   // Verificar se está logado
+  // Site aberto (projeto científico): sem sessão, cria uma sessão pública e segue.
   checkAuth() {
     const s = this.getSession();
-    if (!s || !s.user) {
-      window.location.href = 'index.html';
-      return false;
-    }
-    return s;
+    if (s && s.user) return s;
+    const pub = { user: 'visitante', loginAt: Date.now(), lastTeam: 'FLA', anonymous: true };
+    this.setSession(pub);
+    return pub;
   },
 
   // ── Navegação MPA ────────────────────────────────────────
