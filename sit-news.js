@@ -2,7 +2,7 @@
 'use strict';
 
 const NEWS_CFG_DATA = {
-  get gnews_key()   { return localStorage.getItem('sit_gnews_key')   || ''; },
+  get gnews_key()   { return localStorage.getItem('sit_gnews_key')   || '61b407e8999072a8c635075a935ca35e'; },
   get vault_url()   { return localStorage.getItem('sit_vault_url')   || ''; },
   get vault_token() { return localStorage.getItem('sit_vault_token') || ''; },
   cache_ttl: 60 * 60 * 1000,
