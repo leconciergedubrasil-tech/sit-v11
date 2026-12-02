@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════
 // sit-db.js — SIT v11 · Data Layer
-// Times + Atletas + Copa 2026 + Seleções completas
+// Times + Atletas (Mundial de Clubes 2026 fica em mundial.html)
 // © 2026 Cardinal Protocol — Confidencial
 // ═══════════════════════════════════════════════════════════
 'use strict';
@@ -375,234 +375,14 @@ const DB = {
   },
 };
 
-// ── COPA 2026 — Grupos ────────────────────────────────────
-const COPA_GROUPS = {
-  A:{nations:['Portugal','Croácia','Tanzânia','Indonésia']},
-  B:{nations:['Argentina','Chile','Peru','Albânia']},
-  C:{nations:['Brasil','Marrocos','Haiti','Escócia']},
-  D:{nations:['França','Bélgica','México','Arábia Saudita']},
-  E:{nations:['Espanha','Japão','Camarões','Equador']},
-  F:{nations:['Alemanha','Austrália','Argélia','Turquia']},
-  G:{nations:['Holanda','Irã','Senegal','Quirguistão']},
-  H:{nations:['Inglaterra','Sérvia','Etiópia','Rep. Dominicana']},
-  I:{nations:['Noruega','México','Panamá','Bolívia']},
-  J:{nations:['Colômbia','EUA','Canadá','Nova Zelândia']},
-  K:{nations:['Itália','Coreia do Sul','Costa Rica','Costa do Marfim']},
-  L:{nations:['Suíça','Uruguai','Venezuela','Egito']},
-}
-
-// ── COPA 2026 — Seleções com elencos completos ────────────
-const COPA_NATIONS = [
-  // GRUPO D — BRASIL
-  {
-    name:'Brasil',code:'BRA',flag:'🇧🇷',grupo:'Grupo D',conf:'CONMEBOL',
-    fifa:4,odds:'4.5',vpi:88,pbi:16,kii:10,
-    coach:'Carlo Ancelotti',style:'Alta pressão, transição rápida, talento individual máximo.',
-    prob:0,rating:'ELIMINADO',fase:'Oitavas (Noruega 2-1)',
-    athletes:[
-      {n:'Vinicius Jr', pos:'PE',  vpi:92,pbi:11,clube:'Real Madrid',    gols:8, nat:'Brasil'},
-      {n:'Rodrygo',     pos:'PD',  vpi:83,pbi:17,clube:'Real Madrid',    gols:5, nat:'Brasil'},
-      {n:'Endrick',     pos:'CA',  vpi:80,pbi:14,clube:'Real Madrid',    gols:6, nat:'Brasil'},
-      {n:'L. Paquetá',  pos:'MC',  vpi:80,pbi:19,clube:'West Ham',       gols:4, nat:'Brasil'},
-      {n:'Raphinha',    pos:'PE',  vpi:78,pbi:21,clube:'Barcelona',       gols:7, nat:'Brasil'},
-      {n:'Gerson',      pos:'MC',  vpi:74,pbi:18,clube:'Flamengo',       gols:3, nat:'Brasil'},
-      {n:'Bruno Guim.', pos:'CAM', vpi:76,pbi:22,clube:'Fulham',         gols:5, nat:'Brasil'},
-      {n:'Militão',     pos:'ZAG', vpi:82,pbi:15,clube:'Real Madrid',    gols:2, nat:'Brasil'},
-      {n:'Marquinhos',  pos:'ZAG', vpi:80,pbi:14,clube:'PSG',            gols:1, nat:'Brasil'},
-      {n:'Danilo',      pos:'LD',  vpi:72,pbi:18,clube:'Flamengo',       gols:1, nat:'Brasil'},
-      {n:'Alisson',     pos:'GOL', vpi:86,pbi:10,clube:'Liverpool',      gols:0, nat:'Brasil'},
-      {n:'Ederson',     pos:'GOL', vpi:84,pbi:10,clube:'Man. City',      gols:0, nat:'Brasil'},
-    ]
-  },
-  // GRUPO B — ARGENTINA
-  {
-    name:'Argentina',code:'ARG',flag:'🇦🇷',grupo:'Grupo B',conf:'CONMEBOL',
-    fifa:1,odds:'5.0',vpi:86,pbi:18,kii:9,
-    coach:'Lionel Scaloni',style:'Posse e contra-ataque. Campeã vigente. Defesa sólida.',
-    prob:18,rating:'AAA',
-    athletes:[
-      {n:'L. Messi',     pos:'CAM',vpi:90,pbi:22,clube:'Inter Miami',       gols:12,nat:'Argentina'},
-      {n:'J. Álvarez',   pos:'CA', vpi:84,pbi:17,clube:'Atlético de Madrid',gols:8, nat:'Argentina'},
-      {n:'Di María',     pos:'PD', vpi:75,pbi:28,clube:'Benfica',           gols:3, nat:'Argentina'},
-      {n:'Mac Allister', pos:'MC', vpi:82,pbi:18,clube:'Liverpool',         gols:5, nat:'Argentina'},
-      {n:'De Paul',      pos:'MC', vpi:78,pbi:21,clube:'Atlético de Madrid',gols:3, nat:'Argentina'},
-      {n:'L. Martínez',  pos:'CA', vpi:80,pbi:19,clube:'Inter',             gols:7, nat:'Argentina'},
-      {n:'Lisandro M.',  pos:'ZAG',vpi:80,pbi:16,clube:'Man. United',       gols:2, nat:'Argentina'},
-      {n:'Romero',       pos:'ZAG',vpi:78,pbi:20,clube:'Tottenham',         gols:1, nat:'Argentina'},
-      {n:'Molina',       pos:'LD', vpi:74,pbi:18,clube:'Atlético de Madrid',gols:2, nat:'Argentina'},
-      {n:'E. Martínez',  pos:'GOL',vpi:88,pbi:11,clube:'Aston Villa',       gols:0, nat:'Argentina'},
-    ]
-  },
-  // GRUPO G — FRANÇA
-  {
-    name:'França',code:'FRA',flag:'🇫🇷',grupo:'Grupo G',conf:'UEFA',
-    fifa:2,odds:'5.5',vpi:85,pbi:19,kii:14,
-    coach:'Didier Deschamps',style:'Profundidade de elenco excepcional. Equilíbrio tático.',
-    prob:16,rating:'AA+',
-    athletes:[
-      {n:'Mbappé',      pos:'CA', vpi:88,pbi:17,clube:'Real Madrid',       gols:10,nat:'França'},
-      {n:'Griezmann',   pos:'CAM',vpi:80,pbi:24,clube:'Atletico Madrid',   gols:6, nat:'França'},
-      {n:'Dembélé',     pos:'PD', vpi:80,pbi:23,clube:'PSG',               gols:5, nat:'França'},
-      {n:'Tchouaméni',  pos:'MD', vpi:80,pbi:16,clube:'Real Madrid',       gols:2, nat:'França'},
-      {n:'Camavinga',   pos:'MC', vpi:78,pbi:17,clube:'Real Madrid',       gols:2, nat:'França'},
-      {n:'Saliba',      pos:'ZAG',vpi:82,pbi:13,clube:'Arsenal',           gols:1, nat:'França'},
-      {n:'Pavard',      pos:'ZAG',vpi:76,pbi:17,clube:'Inter',             gols:1, nat:'França'},
-      {n:'T. Hernandez',pos:'LE', vpi:80,pbi:17,clube:'AC Milan',          gols:3, nat:'França'},
-      {n:'Maignan',     pos:'GOL',vpi:84,pbi:11,clube:'AC Milan',          gols:0, nat:'França'},
-    ]
-  },
-  // GRUPO E — ESPANHA
-  {
-    name:'Espanha',code:'ESP',flag:'🇪🇸',grupo:'Grupo E',conf:'UEFA',
-    fifa:8,odds:'6.0',vpi:84,pbi:19,kii:10,
-    coach:'Luis de la Fuente',style:'Tiki-taka evoluído. Yamal e Pedri lideram geração dourada.',
-    prob:14,rating:'AA+',
-    athletes:[
-      {n:'Lamine Yamal',pos:'PD', vpi:86,pbi:18,clube:'Barcelona',         gols:9, nat:'Espanha'},
-      {n:'Pedri',       pos:'MC', vpi:76,pbi:30,clube:'Barcelona',         gols:5, nat:'Espanha'},
-      {n:'Morata',      pos:'CA', vpi:76,pbi:24,clube:'Atletico Madrid',   gols:7, nat:'Espanha'},
-      {n:'Rodri',       pos:'MD', vpi:90,pbi:14,clube:'Man. City',         gols:3, nat:'Espanha'},
-      {n:'Williams',    pos:'PE', vpi:80,pbi:20,clube:'Athletic Bilbao',   gols:6, nat:'Espanha'},
-      {n:'Pedri',       pos:'MC', vpi:76,pbi:30,clube:'Barcelona',         gols:5, nat:'Espanha'},
-      {n:'Le Normand',  pos:'ZAG',vpi:76,pbi:14,clube:'Atletico Madrid',   gols:1, nat:'Espanha'},
-      {n:'Unai Simón',  pos:'GOL',vpi:80,pbi:12,clube:'Athletic Bilbao',   gols:0, nat:'Espanha'},
-    ]
-  },
-  // GRUPO I — INGLATERRA
-  {
-    name:'Inglaterra',code:'ENG',flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',grupo:'Grupo I',conf:'UEFA',
-    fifa:5,odds:'7.0',vpi:82,pbi:21,kii:12,
-    coach:'Gareth Southgate',style:'Alta intensidade, força física. Elenco jovem e promissor.',
-    prob:12,rating:'AA',
-    athletes:[
-      {n:'Bellingham',  pos:'MC', vpi:89,pbi:15,clube:'Real Madrid',       gols:7, nat:'Inglaterra'},
-      {n:'Kane',        pos:'CA', vpi:88,pbi:21,clube:'Bayern München',    gols:9, nat:'Inglaterra'},
-      {n:'Saka',        pos:'PD', vpi:83,pbi:18,clube:'Arsenal',           gols:6, nat:'Inglaterra'},
-      {n:'Foden',       pos:'PE', vpi:82,pbi:20,clube:'Man. City',         gols:5, nat:'Inglaterra'},
-      {n:'Trent AA',    pos:'LD', vpi:78,pbi:17,clube:'Real Madrid',       gols:3, nat:'Inglaterra'},
-      {n:'Rice',        pos:'MD', vpi:82,pbi:16,clube:'Arsenal',           gols:4, nat:'Inglaterra'},
-      {n:'Salah',       pos:'PD', vpi:86,pbi:19,clube:'Liverpool',         gols:8, nat:'Egito'},
-      {n:'Pickford',    pos:'GOL',vpi:78,pbi:13,clube:'Everton',           gols:0, nat:'Inglaterra'},
-    ]
-  },
-  // GRUPO F — PORTUGAL
-  {
-    name:'Portugal',code:'POR',flag:'🇵🇹',grupo:'Grupo F',conf:'UEFA',
-    fifa:6,odds:'8.0',vpi:83,pbi:20,kii:13,
-    coach:'Roberto Martínez',style:'Experiência e talento. Ronaldo como ativo histórico.',
-    prob:11,rating:'AA',
-    athletes:[
-      {n:'C. Ronaldo',  pos:'CA', vpi:82,pbi:23,clube:'Al Nassr',         gols:11,nat:'Portugal'},
-      {n:'B. Fernandes',pos:'CAM',vpi:82,pbi:19,clube:'Man. United',       gols:7, nat:'Portugal'},
-      {n:'Leão',        pos:'PE', vpi:86,pbi:17,clube:'AC Milan',          gols:8, nat:'Portugal'},
-      {n:'Vitinha',     pos:'MC', vpi:77,pbi:23,clube:'PSG',               gols:3, nat:'Portugal'},
-      {n:'Gonçalo Ramos',pos:'CA',vpi:78,pbi:20,clube:'PSG',               gols:6, nat:'Portugal'},
-      {n:'Rúben Dias',  pos:'ZAG',vpi:82,pbi:14,clube:'Man. City',         gols:1, nat:'Portugal'},
-      {n:'D. Costa',    pos:'GOL',vpi:80,pbi:12,clube:'Porto',             gols:0, nat:'Portugal'},
-    ]
-  },
-  // GRUPO H — ALEMANHA
-  {
-    name:'Alemanha',code:'GER',flag:'🇩🇪',grupo:'Grupo H',conf:'UEFA',
-    fifa:12,odds:'9.0',vpi:80,pbi:22,kii:11,
-    coach:'Julian Nagelsmann',style:'Organização tática, pressing sistemático. Geração renovada.',
-    prob:10,rating:'AA',
-    athletes:[
-      {n:'Musiala',     pos:'CAM',vpi:87,pbi:16,clube:'Bayern München',   gols:8, nat:'Alemanha'},
-      {n:'Wirtz',       pos:'CAM',vpi:85,pbi:17,clube:'Leverkusen',        gols:7, nat:'Alemanha'},
-      {n:'Havertz',     pos:'CA', vpi:78,pbi:21,clube:'Arsenal',           gols:6, nat:'Alemanha'},
-      {n:'Kimmich',     pos:'MD', vpi:82,pbi:19,clube:'Bayern München',   gols:4, nat:'Alemanha'},
-      {n:'Gnabry',      pos:'PD', vpi:76,pbi:24,clube:'Bayern München',   gols:5, nat:'Alemanha'},
-      {n:'Rüdiger',     pos:'ZAG',vpi:74,pbi:13,clube:'Real Madrid',       gols:1, nat:'Alemanha'},
-      {n:'Neuer',       pos:'GOL',vpi:80,pbi:14,clube:'Bayern München',   gols:0, nat:'Alemanha'},
-    ]
-  },
-  // GRUPO A — EUA (país sede)
-  {
-    name:'EUA',code:'USA',flag:'🇺🇸',grupo:'Grupo A',conf:'CONCACAF',
-    fifa:11,odds:'18.0',vpi:72,pbi:23,kii:15,
-    coach:'Mauricio Pochettino',style:'Atletismo e transição. País sede. Geração em crescimento.',
-    prob:6,rating:'A',
-    athletes:[
-      {n:'Pulisic',     pos:'PD', vpi:80,pbi:19,clube:'AC Milan',          gols:6, nat:'EUA'},
-      {n:'Reyna',       pos:'CAM',vpi:72,pbi:26,clube:'Dortmund',          gols:4, nat:'EUA'},
-      {n:'Weah',        pos:'PD', vpi:70,pbi:22,clube:'Juventus',          gols:3, nat:'EUA'},
-      {n:'McKennie',    pos:'MC', vpi:72,pbi:22,clube:'Juventus',          gols:3, nat:'EUA'},
-      {n:'Turner',      pos:'GOL',vpi:72,pbi:14,clube:'Arsenal',           gols:0, nat:'EUA'},
-    ]
-  },
-  // GRUPO C — MÉXICO (país sede)
-  {
-    name:'México',code:'MEX',flag:'🇲🇽',grupo:'Grupo C',conf:'CONCACAF',
-    fifa:15,odds:'20.0',vpi:70,pbi:26,kii:16,
-    coach:'Javier Aguirre',style:'País sede. Organização defensiva. Ataque variável.',
-    prob:5,rating:'A',
-    athletes:[
-      {n:'Lozano',      pos:'PD', vpi:74,pbi:23,clube:'PSV',               gols:5, nat:'México'},
-      {n:'Giménez',     pos:'CA', vpi:77,pbi:21,clube:'Feyenoord',         gols:8, nat:'México'},
-      {n:'Herrera',     pos:'MC', vpi:70,pbi:27,clube:'Porto',             gols:2, nat:'México'},
-      {n:'Álvarez GK',  pos:'GOL',vpi:75,pbi:13,clube:'Chivas',            gols:0, nat:'México'},
-    ]
-  },
-  // GRUPO B — URUGUAI
-  {
-    name:'Uruguai',code:'URU',flag:'🇺🇾',grupo:'Grupo B',conf:'CONMEBOL',
-    fifa:13,odds:'22.0',vpi:76,pbi:21,kii:14,
-    coach:'Marcelo Bielsa',style:'Solidez defensiva. Arrascaeta e Valverde como alavancas.',
-    prob:7,rating:'AA-',
-    athletes:[
-      {n:'Valverde',    pos:'MD', vpi:82,pbi:18,clube:'Real Madrid',       gols:6, nat:'Uruguai'},
-      {n:'Núñez',       pos:'CA', vpi:80,pbi:20,clube:'Liverpool',         gols:9, nat:'Uruguai'},
-      {n:'Arrascaeta',  pos:'MAE',vpi:79,pbi:15,clube:'Flamengo',          gols:5, nat:'Uruguai'},
-      {n:'Bentancur',   pos:'MC', vpi:76,pbi:19,clube:'Tottenham',         gols:3, nat:'Uruguai'},
-      {n:'Rochet',      pos:'GOL',vpi:76,pbi:12,clube:'Internacional',     gols:0, nat:'Uruguai'},
-    ]
-  },
-  // GRUPO K — ITÁLIA
-  {
-    name:'Itália',code:'ITA',flag:'🇮🇹',grupo:'Grupo K',conf:'UEFA',
-    fifa:9,odds:'16.0',vpi:78,pbi:22,kii:13,
-    coach:'Luciano Spalletti',style:'Organização tática europeia. Chiesa e Barella como pivôs.',
-    prob:8,rating:'AA-',
-    athletes:[
-      {n:'Chiesa',      pos:'PD', vpi:80,pbi:24,clube:'Liverpool',         gols:6, nat:'Itália'},
-      {n:'Barella',     pos:'MC', vpi:82,pbi:19,clube:'Inter',             gols:5, nat:'Itália'},
-      {n:'Pellegrini',  pos:'CAM',vpi:76,pbi:22,clube:'Roma',              gols:6, nat:'Itália'},
-      {n:'Bastoni',     pos:'ZAG',vpi:80,pbi:14,clube:'Inter',             gols:2, nat:'Itália'},
-      {n:'Donnarumma',  pos:'GOL',vpi:84,pbi:10,clube:'PSG',               gols:0, nat:'Itália'},
-    ]
-  },
-  // GRUPO D — COLÔMBIA
-  {
-    name:'Colômbia',code:'COL',flag:'🇨🇴',grupo:'Grupo D',conf:'CONMEBOL',
-    fifa:14,odds:'25.0',vpi:74,pbi:23,kii:15,
-    coach:'Néstor Lorenzo',style:'Pressing alto. James Rodríguez como motor criativo.',
-    prob:6,rating:'A+',
-    athletes:[
-      {n:'James Rodríguez',pos:'CAM',vpi:78,pbi:26,clube:'Rayo Vallecano', gols:7, nat:'Colômbia'},
-      {n:'L. Díaz',    pos:'PE', vpi:82,pbi:20,clube:'Liverpool',           gols:8, nat:'Colômbia'},
-      {n:'Arias',      pos:'LD', vpi:76,pbi:18,clube:'Atlético de Madrid',  gols:2, nat:'Colômbia'},
-      {n:'Borré',      pos:'CA', vpi:74,pbi:21,clube:'Frankfurt',            gols:6, nat:'Colômbia'},
-      {n:'Vargas',     pos:'GOL',vpi:76,pbi:12,clube:'Besiktas',            gols:0, nat:'Colômbia'},
-    ]
-  },
-];
-
-// ── COPA 2026 — Ranking VPI ───────────────────────────────
-const COPA_RANK = COPA_NATIONS
-  .sort((a,b) => b.vpi - a.vpi)
-  .map(n => ({n:n.name, flag:n.flag, prob:n.prob, vpi:n.vpi, rating:n.rating, odds:n.odds}));
-
 // ── NEWS ──────────────────────────────────────────────────
 const NEWS = [
   {tag:'brk',txt:'Vinicius Jr eleito Bola de Ouro 2025 pela segunda vez consecutiva · Real Madrid',time:'08:42'},
   {tag:'ins',txt:'Pedro renova com Flamengo até 2028 · Cláusula rescisória sobe para €150M',time:'08:31'},
   {tag:'upd',txt:'SIT-QUANT: FLA atinge score AA+ · TDM GOLDEN confirmado após 3ª vitória seguida',time:'08:15'},
-  {tag:'rpt',txt:'Copa 2026: Brasil lidera ranking SIT-QUANT com VPI 88 · Favorito absoluto',time:'07:58'},
   {tag:'brk',txt:'Haaland bate recorde histórico da Premier League · 32 gols em 28 jogos',time:'07:44'},
   {tag:'ins',txt:'Al Nassr confirma renovação de Ronaldo · Contrato até 2026 · USD 200M/a',time:'07:30'},
   {tag:'upd',txt:'PBI ALERT: Pedri FCB atinge 34% · SELL confirmado · Evitar exposição',time:'07:12'},
-  {tag:'rpt',txt:'Direitos TV Copa 2026: FIFA fecha com Apple TV+ · USD 2.1B por edição',time:'06:58'},
   {tag:'ins',txt:'Endrick: 3 gols na Champions League · VPI sobe para 80% · BUY confirmado',time:'06:45'},
   {tag:'upd',txt:'Maestro Call: MCI mantém BUY · Rodri em alta após Bola de Ouro 2024',time:'06:30'},
   {tag:'brk',txt:'PSG anuncia saída de Mbappé em janeiro · Impacto no VPI estimado em -8%',time:'06:15'},
@@ -688,46 +468,8 @@ const FX_BASE = {
 
 // ── EXPORT ────────────────────────────────────────────────
 
-// ── QUARTAS DE FINAL — Copa 2026 ─────────────────────────
-const COPA_QUARTAS = [
-  {
-    jogo:1, data:'2026-07-09', hora:'17:00', cidade:'Boston',
-    home:{code:'MAR',name:'Marrocos',flag:'🇲🇦'},
-    away:{code:'FRA',name:'França',  flag:'🇫🇷'},
-    status:'AGENDADO', placar:null,
-  },
-  {
-    jogo:2, data:'2026-07-10', hora:'16:00', cidade:'Miami',
-    home:{code:'ESP',name:'Espanha', flag:'🇪🇸'},
-    away:{code:'BEL',name:'Bélgica', flag:'🇧🇪'},
-    status:'AGENDADO', placar:null,
-  },
-  {
-    jogo:3, data:'2026-07-10', hora:'20:00', cidade:'Los Angeles',
-    home:{code:'NOR',name:'Noruega',  flag:'🇳🇴'},
-    away:{code:'ENG',name:'Inglaterra',flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿'},
-    status:'AGENDADO', placar:null,
-  },
-  {
-    jogo:4, data:'2026-07-11', hora:'22:00', cidade:'Kansas City',
-    home:{code:'ARG',name:'Argentina',flag:'🇦🇷'},
-    away:{code:'EGY',name:'Egito',    flag:'🇪🇬'},
-    status:'AGENDADO', placar:null,
-  },
-];
-
-// ── SEMIFINAIS ────────────────────────────────────────────
-const COPA_SEMIS = [
-  {jogo:1, data:'2026-07-14', hora:'16:00', status:'AGUARDANDO'},
-  {jogo:2, data:'2026-07-15', hora:'16:00', status:'AGUARDANDO'},
-];
-
-const COPA_FINAL = {data:'2026-07-19', hora:'16:00', cidade:'Nova York/MetLife', status:'AGUARDANDO'};
-
 if (typeof window !== 'undefined') {
   window.SIT_DB = {
-    DB, COPA_GROUPS, COPA_NATIONS, COPA_RANK,
-    COPA_QUARTAS, COPA_SEMIS, COPA_FINAL,
-    NEWS, MAESTRO, ANR_HISTORY, ECO_DATA, FX_BASE
+    DB, NEWS, MAESTRO, ANR_HISTORY, ECO_DATA, FX_BASE
   };
 }

@@ -45,7 +45,6 @@ const SB = {
   async search(q)              { return await this.rpc('sit_search', {q}) || []; },
   async getFX()                { return await this.get('sit_fx', 'order=pair') || []; },
   async getNews(tk, n=20)      { let q=`order=published_at.desc&limit=${n}`; if(tk) q+=`&team_key=eq.${tk}`; return await this.get('sit_news', q) || []; },
-  async getCopa()              { return await this.get('sit_copa_nations', 'order=vpi.desc') || []; },
   async getMaestro(tk)         { let q='active=eq.true&order=call_date.desc&limit=20'; if(tk) q+=`&team_key=eq.${tk}`; return await this.get('sit_maestro', q) || []; },
   async getLastLog()           { return (await this.get('sit_logs', 'order=collected_at.desc&limit=1'))?.[0] || null; },
 };

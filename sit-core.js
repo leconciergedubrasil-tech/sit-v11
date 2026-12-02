@@ -38,8 +38,8 @@ const SIT = {
     }
     // EQS
     if (raw === 'EQS') { window.location.href = 'eqs.html'; return; }
-    // COPA
-    if (['COPA','COPA2026'].includes(raw)) { window.location.href = 'copa.html'; return; }
+    // MUNDIAL DE CLUBES
+    if (['MUNDIAL','MUNDIAL2026'].includes(raw)) { window.location.href = 'mundial.html'; return; }
     // H2H
     if (raw.startsWith('H2H')) {
       const parts = raw.replace('H2H','').trim().split(/\s+/);
@@ -114,7 +114,7 @@ const SIT = {
     const pages = [
       { label:'MON', href:'mon.html' },
       { label:'EQS', href:'eqs.html' },
-      { label:'COPA', href:'copa.html' },
+      { label:'MUNDIAL', href:'mundial.html' },
       { label:'H2H', href:'h2h.html' },
       { label:'MRKT', href:'mrkt.html' },
       { label:'ECO', href:'eco.html' },
@@ -139,7 +139,7 @@ const SIT = {
         <div class="tb-cmd">
           <span class="sit-cursor"></span>
           <input type="text" id="cmd-input"
-                 placeholder="${activePage||'MON'} › Digite um comando — FLA &lt;GO&gt; · PEDRO/FLA &lt;GO&gt; · COPA &lt;GO&gt;"
+                 placeholder="${activePage||'MON'} › Digite um comando — FLA &lt;GO&gt; · PEDRO/FLA &lt;GO&gt; · MUNDIAL &lt;GO&gt;"
                  autocomplete="off" spellcheck="false">
           <div id="cmd-sugs" class="tb-suggestions"></div>
         </div>
@@ -238,7 +238,7 @@ const SIT = {
     // Funções
     const fns = [
       {cmd:'MON',desc:'Monitor Global'},{cmd:'EQS',desc:'Screener'},
-      {cmd:'COPA',desc:'Copa do Mundo 2026'},{cmd:'H2H',desc:'Head to Head'},
+      {cmd:'MUNDIAL',desc:'Mundial de Clubes 2026'},{cmd:'H2H',desc:'Head to Head'},
       {cmd:'MRKT',desc:'Mercado'},{cmd:'ECO',desc:'Macroeconomia'},
       {cmd:'FX',desc:'Câmbio ao vivo'},{cmd:'FAVE',desc:'Favoritos'},
       {cmd:'ALERT',desc:'Alertas'},{cmd:'HELP',desc:'Manual'},

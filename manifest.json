@@ -13,7 +13,7 @@
   "shortcuts": [
     { "name": "Monitor",  "url": "/mon.html",   "description": "Monitor Global" },
     { "name": "Screener", "url": "/eqs.html",   "description": "Equity Screener" },
-    { "name": "Copa 2026","url": "/copa.html",  "description": "Copa do Mundo 2026" },
+    { "name": "Mundial",  "url": "/mundial.html", "description": "Mundial de Clubes 2026" },
     { "name": "Alertas",  "url": "/alert.html", "description": "Central de Alertas" }
   ],
   "categories": ["finance", "sports", "productivity"]

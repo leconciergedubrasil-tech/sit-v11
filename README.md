@@ -54,7 +54,7 @@ sit-v11/
 ├── mon.html               ← monitor principal
 ├── team.html              ← dossiê de times
 ├── athlete.html           ← dossiê de atletas
-├── copa.html              ← Copa 2026
+├── mundial.html           ← Mundial de Clubes 2026
 ├── config.html            ← configurações
 ├── sit-*.js               ← módulos JS
 └── sit-shell.css          ← design system

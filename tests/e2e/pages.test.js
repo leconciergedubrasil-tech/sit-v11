@@ -62,8 +62,8 @@ for (const name of pages) {
 }
 
 test('sit-news expõe window.NEWS com a API usada pelas telas', { skip }, async () => {
-  const { pg, exc, url } = await openPage('copa.html');
-  assertNaoVoltouParaLogin('copa.html', url);
+  const { pg, exc, url } = await openPage('mundial.html');
+  assertNaoVoltouParaLogin('mundial.html', url);
   const tipos = await pg.evaluate(() => ({
     buscarTime: typeof window.NEWS?.buscarTime,
     buscarAtleta: typeof window.NEWS?.buscarAtleta,

@@ -83,12 +83,6 @@
         </div>
       </div>
 
-      <!-- Impacto Copa 2026 -->
-      <div class="fx-panel">
-        <div class="ph">COPA 2026 · IMPACTO FX <span class="phs">PROJEÇÃO CARDINAL</span></div>
-        <div class="ps" id="copa-fx"></div>
-      </div>
-
       <!-- Histórico simulado -->
       <div class="fx-panel">
         <div class="ph">USD/BRL — HISTÓRICO 30D <span class="phs">SIMULADO</span></div>
@@ -198,22 +192,6 @@ if (session) {
       <span class="netting-adv ${cls}">${n.adv}</span>
     </div>`;
   }).join('');
-
-  // Copa 2026 FX impact
-  document.getElementById('copa-fx').innerHTML = `
-    <div class="sec" style="margin-bottom:6px">PROJEÇÃO USD/BRL DURANTE COPA</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px">
-      <div class="card-dark"><div class="dim" style="font-size:7px">USD/BRL PROJETADO</div><div class="big a">5.30</div><div class="dim" style="font-size:7.5px">Jul 2026 consensus</div></div>
-      <div class="card-dark"><div class="dim" style="font-size:7px">IMPACTO TOTAL</div><div class="big g">+R$12B</div><div class="dim" style="font-size:7.5px">PIB turismo+direitos</div></div>
-      <div class="card-dark"><div class="dim" style="font-size:7px">PRÊMIO FIFA (BRA)</div><div class="big g">USD 23M</div><div class="dim" style="font-size:7.5px">Se campeão</div></div>
-      <div class="card-dark"><div class="dim" style="font-size:7px">PATROCÍNIOS TOP</div><div class="big" style="font-size:16px">USD 48B</div><div class="dim" style="font-size:7.5px">Total direitos WC26</div></div>
-    </div>
-    <div class="sec" style="margin-bottom:4px">ANÁLISE CARDINAL</div>
-    <div style="font-size:8.5px;color:var(--t2);line-height:1.8">
-      <b class="g">Oportunidade:</b> Câmbio projetado em 5.30 aumenta valor em BRL de prêmios internacionais.<br>
-      <b class="a">Atenção:</b> Atletas com cláusulas em EUR ficam mais caros para recompra.<br>
-      <b class="r">Risco:</b> Volatilidade cambial pré-Copa pode impactar planejamento salarial de clubes BRA.
-    </div>`;
 
   // Histórico simulado USD/BRL
   const hist30 = Array.from({length:30}, (_,i) => {
