@@ -29,11 +29,12 @@ ROOT = Path(__file__).resolve().parent.parent
 DADOS = ROOT / 'docs' / 'dados' / 'football-data'
 FONTE = 'Football data provided by the Football-Data.org API'
 
-# Times que o site acompanha. Chave = nome exato da Football-Data.org; valor = team_key do SIT.
-# Confirmar as chaves contra a tabela sit_teams antes de executar.
+# Times que o site acompanha. Chave = nome exato da Football-Data.org; valor = team_key em sit_teams.
+# PSG confirmado no Supabase: team_key 'PSG', fd_id 524.
+# Palmeiras (fd_id 1769) NÃO existe em sit_teams: a chave None impede a gravação até ser cadastrado.
 TIMES_SIT = {
-    'SE Palmeiras': 'palmeiras',
-    'Paris Saint-Germain FC': 'psg',
+    'SE Palmeiras': None,
+    'Paris Saint-Germain FC': 'PSG',
 }
 
 
@@ -52,6 +53,8 @@ def linhas_de_partida(partida, competicao):
         nome = partida[lado]['name']
         if nome not in TIMES_SIT:
             continue
+        if TIMES_SIT[nome] is None:
+            continue  # time ainda não cadastrado em sit_teams
         if gf > gc:
             resultado = 'V'
         elif gf == gc:
