@@ -22,14 +22,14 @@
 .fave-vpi{font-size:13px;font-weight:700;font-family:var(--fu);min-width:42px;text-align:right}
 .fave-chg{font-size:9px;font-family:var(--fm);min-width:38px;text-align:right}
 .fave-del{background:transparent;border:1px solid var(--b2);color:var(--r1);
-  font-family:var(--fu);font-size:7px;padding:2px 7px;cursor:pointer;
+  font-family:var(--fu);font-size:9px;padding:2px 7px;cursor:pointer;
   transition:all .1s;flex-shrink:0}
 .fave-del:hover{border-color:var(--r2);background:rgba(255,51,51,.08)}
-.fave-ind{display:flex;gap:8px;font-size:8px;font-family:var(--fu);color:var(--t4);margin-top:2px}
+.fave-ind{display:flex;gap:8px;font-size:9px;font-family:var(--fu);color:var(--t4);margin-top:2px}
 .fave-ind span b{font-weight:700}
-.fave-date{font-size:7px;color:var(--t5);font-family:var(--fu);flex-shrink:0}
+.fave-date{font-size:9px;color:var(--t5);font-family:var(--fu);flex-shrink:0}
 .empty-fave{text-align:center;padding:40px 20px;color:var(--t4);font-family:var(--fu)}
-.section-hd{font-size:7px;font-weight:700;color:var(--t4);letter-spacing:1.5px;
+.section-hd{font-size:9px;font-weight:700;color:var(--t4);letter-spacing:1.5px;
   font-family:var(--fu);padding:8px 0 4px;text-transform:uppercase;
   border-bottom:1px solid var(--b1);margin-bottom:6px;display:flex;align-items:center;gap:8px}
 </style>
@@ -61,7 +61,7 @@
       <span style="font-size:18px;font-weight:700;color:var(--a1);font-family:var(--fu)">★ FAVE</span>
       <span style="font-size:9px;color:var(--t3);font-family:var(--fu)">WATCHLIST PERSONALIZADA</span>
       <span class="bg" id="fave-count" style="margin-left:auto;border-color:var(--b2);color:var(--t3)">0 itens</span>
-      <button onclick="window.history.back()" style="padding:2px 8px;font-size:7.5px;border:1px solid var(--b2);background:transparent;color:var(--g2);cursor:pointer;font-family:var(--fu)">← BACK</button>
+      <button onclick="window.history.back()" style="padding:2px 8px;font-size:9px;border:1px solid var(--b2);background:transparent;color:var(--g2);cursor:pointer;font-family:var(--fu)">← BACK</button>
     </div>
 
     <div style="flex:1;overflow-y:auto;padding:10px 12px" id="fave-content"></div>
@@ -83,7 +83,7 @@ if (session) {
   // Nav times
   document.getElementById('nav-teams').innerHTML = Object.entries(db).map(([k,t])=>`
     <div class="nav-item" onclick="SIT.go('${k}')">
-      <span class="a" style="font-size:8px">★</span>
+      <span class="a" style="font-size:9px">★</span>
       <span style="flex:1">${t.tk}</span>
       <span class="nav-item-val ${t.chgN>0?'tup':'tdn'}">${t.vpi}%</span>
     </div>`).join('');
@@ -192,7 +192,7 @@ if (session) {
         return `<div class="fave-card" onclick="window.location.href='${url}'">
           <div style="flex-shrink:0;width:36px;text-align:center">
             <div style="font-size:9px;font-weight:700;font-family:var(--fu);color:var(--t3)">${a.pos}</div>
-            <div style="font-size:7px;color:var(--a1);font-family:var(--fu)">${t.tk}</div>
+            <div style="font-size:9px;color:var(--a1);font-family:var(--fu)">${t.tk}</div>
           </div>
           <div style="flex:1;min-width:0">
             <div style="font-size:10px;font-weight:600;color:var(--t1);margin-bottom:2px">${name}</div>

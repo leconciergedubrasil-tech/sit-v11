@@ -24,10 +24,10 @@ body{background:#000;color:var(--t1);font-family:var(--fm);
 @keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 .ti{display:inline-flex;align-items:center;gap:4px;padding:0 12px;cursor:pointer;font-size:9px;border-right:1px solid var(--b1);transition:background .1s}
 .ti:hover{background:var(--b1)}
-.tn{font-family:var(--fu);font-weight:700;color:var(--t3);font-size:8px;letter-spacing:.5px}
+.tn{font-family:var(--fu);font-weight:700;color:var(--t3);font-size:9px;letter-spacing:.5px}
 .tsep{color:var(--b2);padding:0 2px}
 .sit-logo{padding:0 10px;font-size:10px;font-weight:700;color:var(--g1);font-family:var(--fu);letter-spacing:2px;flex-shrink:0;border-right:1px solid var(--b2)}
-.clk{font-size:8px;color:var(--g3);font-family:var(--fm);padding:0 8px;flex-shrink:0;border-left:1px solid var(--b1)}
+.clk{font-size:9px;color:var(--g3);font-family:var(--fm);padding:0 8px;flex-shrink:0;border-left:1px solid var(--b1)}
 </style>
 </head>
 <body>
@@ -48,7 +48,7 @@ function render(){
     return `<span class="ti" onclick="bc.postMessage({type:'NAV',cmd:'${k}'})">
       <span class="tn">${t.tk.split('.')[0]}</span>
       <span class="${col}">${arr} ${t.vpi}%</span>
-      <span class="${col}" style="font-size:7px">${t.chg}</span>
+      <span class="${col}" style="font-size:9px">${t.chg}</span>
     </span><span class="tsep">·</span>`;
   }).join('');
   const el=document.getElementById('ticker');

@@ -95,7 +95,8 @@ const LOADER = {
     if (!window.SIT_DB) return;
     const db = window.SIT_DB.DB;
     ranking.forEach(t => {
-      const k = t.key || t.team_key; if (!k) return;
+      const k = t.key || t.team_key;
+      if (!k || !window.SIT_DB.SCOPE.times.includes(k)) return; // só o escopo atual
       if (db[k]) {
         // Atualizar campos reais no time existente
         ['vpi','pbi','rsi'].forEach(f => { if (t[f] != null) db[k][f] = parseFloat(t[f]); });
@@ -183,7 +184,7 @@ const LOADER = {
   getStatusBadge() {
     const src = { supabase:'<span style="color:var(--g1)">● LIVE</span>', json:'<span style="color:var(--g2)">● JSON</span>', mock:'<span style="color:var(--a1)">○ MOCK</span>' }[this.source] || '';
     const upd = this._log?.collected_at ? new Date(this._log.collected_at).toLocaleString('pt-BR') : '';
-    return `<span style="font-size:7px;font-family:var(--fu)">${src}${upd?' · '+upd:''}</span>`;
+    return `<span style="font-size:9px;font-family:var(--fu)">${src}${upd?' · '+upd:''}</span>`;
   },
 };
 

@@ -24,15 +24,15 @@
 .fx-rate-big{font-size:22px;font-weight:700;font-family:var(--fu);line-height:1}
 .fx-chg-big{font-size:10px;font-family:var(--fm)}
 .fx-bar-row{display:flex;align-items:center;gap:6px;margin-top:4px}
-.fx-range{font-size:7.5px;color:var(--t4);font-family:var(--fu)}
+.fx-range{font-size:9px;color:var(--t4);font-family:var(--fu)}
 .fx-bar-wrap{flex:1;height:3px;background:var(--bg0);border-radius:2px;position:relative}
 .fx-bar-pos{height:100%;border-radius:2px}
 .fx-indicator{position:absolute;top:-2px;width:7px;height:7px;border-radius:50%;transform:translateX(-50%)}
 .netting-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--b0);font-size:9px}
 .netting-clube{width:52px;font-family:var(--fu);font-weight:700;color:var(--a1)}
-.netting-rec{flex:1;color:var(--t3);font-size:8px}
+.netting-rec{flex:1;color:var(--t3);font-size:9px}
 .netting-val{font-family:var(--fm);font-weight:700;width:56px;text-align:right}
-.netting-adv{font-size:7.5px;font-family:var(--fu);font-weight:700;padding:1px 4px;border:1px solid}
+.netting-adv{font-size:9px;font-family:var(--fu);font-weight:700;padding:1px 4px;border:1px solid}
 .adv-pos{color:var(--g1);border-color:var(--g3)}
 .adv-neg{color:var(--r1);border-color:var(--r2)}
 .adv-neu{color:var(--t4);border-color:var(--b2)}
@@ -59,9 +59,9 @@
     <div style="background:var(--bg0);padding:6px 12px;border-bottom:1px solid var(--b3);display:flex;align-items:center;gap:8px;flex-shrink:0">
       <span style="font-size:18px;font-weight:700;color:var(--a1);font-family:var(--fu)">FX</span>
       <span style="font-size:9px;color:var(--t3);font-family:var(--fu)">CÂMBIO AO VIVO · IMPACTO NO FUTEBOL</span>
-      <div id="fx-source" style="margin-left:auto;font-size:7px;color:var(--t5);font-family:var(--fu)">mock data</div>
+      <div id="fx-source" style="margin-left:auto;font-size:9px;color:var(--t5);font-family:var(--fu)">mock data</div>
       <span class="pulse-dot"></span>
-      <button onclick="window.history.back()" style="padding:2px 8px;font-size:7.5px;border:1px solid var(--b2);background:transparent;color:var(--g2);cursor:pointer;font-family:var(--fu)">← BACK</button>
+      <button onclick="window.history.back()" style="padding:2px 8px;font-size:9px;border:1px solid var(--b2);background:transparent;color:var(--g2);cursor:pointer;font-family:var(--fu)">← BACK</button>
     </div>
 
     <div class="fx-grid">
@@ -75,7 +75,7 @@
       <div class="fx-panel">
         <div class="ph">NETTING ADVANTAGE <span class="phs">IMPACTO POR CLUBE</span></div>
         <div class="ps">
-          <div style="font-size:8.5px;color:var(--t3);line-height:1.7;padding:6px 0;border-bottom:1px solid var(--b1);margin-bottom:6px">
+          <div style="font-size:9px;color:var(--t3);line-height:1.7;padding:6px 0;border-bottom:1px solid var(--b1);margin-bottom:6px">
             Vantagem cambial = diferença entre receitas em BRL e obrigações em moeda estrangeira (salários EUR/USD).
             Positivo = clube se beneficia do câmbio atual.
           </div>
@@ -124,7 +124,7 @@ if (session) {
     const up  = d.rate >= d.prev;
     const col = up ? 'tup' : 'tdn';
     return `<div class="nav-item">
-      <span class="dim" style="font-size:7px;width:58px">${pair}</span>
+      <span class="dim" style="font-size:9px;width:58px">${pair}</span>
       <span class="${col}" style="font-family:var(--fm);font-size:9px;font-weight:700">${d.rate}</span>
     </div>`;
   }).join('');
@@ -164,24 +164,15 @@ if (session) {
             <div class="fx-indicator" style="left:${p.pct}%;background:${p.col}"></div>
           </div>
           <span class="fx-range">${p.d.hi}</span>
-          <span style="font-size:7px;color:var(--t5);font-family:var(--fu)">30d</span>
+          <span style="font-size:9px;color:var(--t5);font-family:var(--fu)">30d</span>
         </div>
       </div>`
     ).join('');
   }
   renderFX(null);
 
-  // Netting advantage por clube
-  const netting = [
-    {tk:'FLA',rec:'Receita BRL · Atletas em EUR (Arrascaeta, Rossi)',adv:'+18%',val:'R$+82M/a',pos:true},
-    {tk:'RM', rec:'Receita EUR · Contratos em EUR',adv:'NEUTRO',val:'EUR 0',pos:null},
-    {tk:'FCB',rec:'Receita EUR · Dívida USD (títulos)',adv:'-4%',val:'EUR-45M/a',pos:false},
-    {tk:'MCI',rec:'Receita GBP · Contratos em EUR',adv:'+6%',val:'GBP+28M/a',pos:true},
-    {tk:'PSG',rec:'Receita EUR · Salários USD (Ronaldo efeito)',adv:'+2%',val:'EUR+12M/a',pos:true},
-    {tk:'BAY',rec:'Receita EUR · Contratos EUR/DEM',adv:'NEUTRO',val:'EUR 0',pos:null},
-    {tk:'ACM',rec:'Receita EUR · Contratos EUR',adv:'+3%',val:'EUR+15M/a',pos:true},
-    {tk:'ALS',rec:'Receita SAR/USD · Salários EUR',adv:'-12%',val:'USD-180M/a',pos:false},
-  ];
+  // Sem fonte verificada: vazio até haver dados licenciados
+  const netting = [];
   document.getElementById('netting-list').innerHTML = netting.map(n => {
     const cls = n.pos===true?'adv-pos':n.pos===false?'adv-neg':'adv-neu';
     const col = n.pos===true?'var(--g1)':n.pos===false?'var(--r1)':'var(--t4)';
@@ -194,11 +185,8 @@ if (session) {
   }).join('');
 
   // Histórico simulado USD/BRL
-  const hist30 = Array.from({length:30}, (_,i) => {
-    const base = 5.15;
-    const noise = (Math.sin(i*0.4)*0.12 + Math.cos(i*0.2)*0.08);
-    return {d:`${String(30-i).padStart(2,'0')}/04`, v:Math.round((base+noise)*1000)/1000};
-  }).reverse();
+  // Série de câmbio sem fonte verificada: vazia (simulação removida em 02/12/2026)
+  const hist30 = [];
 
   const mn = Math.min(...hist30.map(h=>h.v));
   const mx = Math.max(...hist30.map(h=>h.v));
@@ -211,11 +199,13 @@ if (session) {
   }).join(' ');
 
   // Gráfico simples com table
-  document.getElementById('fx-history').innerHTML =
+  if (!hist30.length) {
+    document.getElementById('fx-history').innerHTML = '<div class="dim" style="font-size:9px">Sem série de câmbio com fonte verificada.</div>';
+  } else document.getElementById('fx-history').innerHTML =
     `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
-      <span class="dim" style="font-size:7.5px">Mín: <span class="r">${mn}</span></span>
-      <span class="dim" style="font-size:7.5px">Atual: <span class="g">5.15</span></span>
-      <span class="dim" style="font-size:7.5px">Máx: <span class="r">${mx}</span></span>
+      <span class="dim" style="font-size:9px">Mín: <span class="r">${mn}</span></span>
+      <span class="dim" style="font-size:9px">Atual: <span class="g">5.15</span></span>
+      <span class="dim" style="font-size:9px">Máx: <span class="r">${mx}</span></span>
     </div>` +
     `<svg width="100%" viewBox="0 0 ${w} ${h}" style="display:block;margin-bottom:8px;border:1px solid var(--b1)">
       <polyline points="${hist30.map((h,i) => {

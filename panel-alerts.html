@@ -14,14 +14,14 @@
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--bg0);color:var(--t1);font-family:var(--fm);overflow:hidden;height:100vh;display:flex;flex-direction:column}
 .panel-header{height:26px;background:#000;border-bottom:1px solid var(--b3);display:flex;align-items:center;gap:6px;padding:0 8px;flex-shrink:0;cursor:move}
-.ph-title{font-size:8px;font-weight:700;color:var(--t4);font-family:var(--fu);letter-spacing:1px;flex:1}
+.ph-title{font-size:9px;font-weight:700;color:var(--t4);font-family:var(--fu);letter-spacing:1px;flex:1}
 .ph-close{background:transparent;border:none;color:var(--t4);cursor:pointer;font-size:10px}
 .ph-close:hover{color:var(--r1)}
 .alert-item{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid var(--b0);font-size:9px}
 .alert-fired{background:rgba(255,51,51,.06);border-left:2px solid var(--r2)}
 .alert-ok{border-left:2px solid transparent}
 .status-bar{height:18px;background:#000;border-top:1px solid var(--b1);display:flex;align-items:center;padding:0 8px;flex-shrink:0;gap:8px}
-.sb-txt{font-size:7px;color:var(--t5);font-family:var(--fu)}
+.sb-txt{font-size:9px;color:var(--t5);font-family:var(--fu)}
 .empty{text-align:center;padding:24px;color:var(--t5);font-family:var(--fu);font-size:9px}
 </style>
 </head>
@@ -29,7 +29,7 @@ body{background:var(--bg0);color:var(--t1);font-family:var(--fm);overflow:hidden
 <div class="panel-header">
   <span style="font-size:10px">⚡</span>
   <span class="ph-title">ALERTAS ATIVOS</span>
-  <span id="ph-count" style="font-size:7px;color:var(--r1);font-family:var(--fu)"></span>
+  <span id="ph-count" style="font-size:9px;color:var(--r1);font-family:var(--fu)"></span>
   <button class="ph-close" onclick="window.close()">✕</button>
 </div>
 <div style="flex:1;overflow-y:auto" id="alerts-list"></div>
@@ -49,7 +49,7 @@ function render(){
   const el=document.getElementById('alerts-list');
   const opL={lt:'<',gt:'>',eq:'='};
   if(!alerts.length){
-    el.innerHTML='<div class="empty">⚡ Nenhum alerta.<br><span style="font-size:8px">Configure em alert.html</span></div>';
+    el.innerHTML='<div class="empty">⚡ Nenhum alerta.<br><span style="font-size:9px">Configure em alert.html</span></div>';
     document.getElementById('ph-count').textContent='';
     return;
   }
@@ -68,7 +68,7 @@ function render(){
     return `<div class="alert-item ${cls}">
       <span style="font-size:9px">${trig?'⚡':'●'}</span>
       <span class="a" style="font-family:var(--fu);font-weight:700;width:36px">${t.tk.split('.')[0]}</span>
-      <span style="color:var(--t3);font-family:var(--fu);font-size:8px">${al.ind.toUpperCase()} ${opL[al.op]} ${al.val}</span>
+      <span style="color:var(--t3);font-family:var(--fu);font-size:9px">${al.ind.toUpperCase()} ${opL[al.op]} ${al.val}</span>
       <span style="flex:1;text-align:right;font-family:var(--fm);font-weight:700;color:${col}">${val}</span>
     </div>`;
   }).join('');

@@ -161,8 +161,8 @@ const VAULT_BRIDGE = {
     if (analise.erro) return `
       <div style="padding:12px;border:1px solid var(--r2);background:rgba(255,51,51,.05)">
         <div style="color:var(--r1);font-size:9px;font-family:var(--fu);font-weight:700">VAULT OFFLINE</div>
-        <div style="color:var(--t3);font-size:8.5px;margin-top:4px">${analise.msg}</div>
-        <div style="color:var(--t5);font-size:8px;margin-top:6px">
+        <div style="color:var(--t3);font-size:9px;margin-top:4px">${analise.msg}</div>
+        <div style="color:var(--t5);font-size:9px;margin-top:6px">
           Configure em: <span class="lk" onclick="VAULT_BRIDGE.abrirConfig()">⚙ Vault Settings</span>
         </div>
       </div>`;
@@ -175,7 +175,7 @@ const VAULT_BRIDGE = {
 
       ${solomon ? `
       <div style="border:1px solid var(--p1);padding:10px;background:rgba(192,132,252,.05);margin-bottom:10px">
-        <div style="font-size:7px;color:var(--p1);font-family:var(--fu);font-weight:700;letter-spacing:1px;margin-bottom:6px">
+        <div style="font-size:9px;color:var(--p1);font-family:var(--fu);font-weight:700;letter-spacing:1px;margin-bottom:6px">
           ◆ SOLOMON — SÍNTESE FINAL
         </div>
         <div style="font-size:9.5px;color:var(--t1);line-height:1.7">${solomon}</div>
@@ -184,9 +184,9 @@ const VAULT_BRIDGE = {
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
         ${conselheiros.map(c => `
           <div style="border:1px solid var(--b1);padding:8px;background:var(--bg0)">
-            <div style="font-size:7px;color:var(--a1);font-family:var(--fu);font-weight:700;
+            <div style="font-size:9px;color:var(--a1);font-family:var(--fu);font-weight:700;
                         letter-spacing:.8px;margin-bottom:4px">${c.nome}</div>
-            <div style="font-size:8.5px;color:var(--t2);line-height:1.6">${c.analise}</div>
+            <div style="font-size:9px;color:var(--t2);line-height:1.6">${c.analise}</div>
             ${c.rating ? `<div style="margin-top:4px">
               <span class="bg ${c.rating==='BUY'?'buy':c.rating==='SELL'?'sell':'hold'}">
                 ${c.rating}
@@ -196,7 +196,7 @@ const VAULT_BRIDGE = {
         ).join('')}
       </div>
 
-      <div style="font-size:7px;color:var(--t5);font-family:var(--fu);margin-top:8px;text-align:right">
+      <div style="font-size:9px;color:var(--t5);font-family:var(--fu);margin-top:8px;text-align:right">
         ${new Date(analise.timestamp||Date.now()).toLocaleString('pt-BR')}
         · Cardinal Protocol · Confidencial
       </div>`;

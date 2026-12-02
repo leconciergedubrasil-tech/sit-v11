@@ -27,7 +27,7 @@
   <div class="sit-content">
     <div style="background:var(--bg0);padding:6px 12px;border-bottom:1px solid var(--b3);display:flex;align-items:center;gap:8px;flex-shrink:0">
       <span style="font-size:18px;font-weight:700;color:var(--a1);font-family:var(--fu)">EQS</span>
-      <button onclick="window.history.back()" style="margin-left:auto;padding:2px 8px;font-size:7.5px;border:1px solid var(--b2);background:transparent;color:var(--g2);cursor:pointer;font-family:var(--fu)">← BACK</button>
+      <button onclick="window.history.back()" style="margin-left:auto;padding:2px 8px;font-size:9px;border:1px solid var(--b2);background:transparent;color:var(--g2);cursor:pointer;font-family:var(--fu)">← BACK</button>
     </div>
     <div style="flex:1;overflow-y:auto;padding:12px" id="main-content"></div>
   </div>
@@ -47,7 +47,7 @@ if (session) {
   const db = SIT_DB.DB;
   document.getElementById('nav-teams').innerHTML = Object.entries(db).map(([k,t]) =>
     '<div class="nav-item" onclick="SIT.go(\''+k+'\')">'+
-    '<span class="'+(t.rating==='BUY'?'g':t.rating==='SELL'?'r':'a')+'" style="font-size:7px">●</span>'+
+    '<span class="'+(t.rating==='BUY'?'g':t.rating==='SELL'?'r':'a')+'" style="font-size:9px">●</span>'+
     '<span style="flex:1">'+t.tk+'</span>'+
     '<span class="nav-item-val '+(t.chgN>0?'tup':'tdn')+'">'+t.vpi+'%</span></div>'
   ).join('');
@@ -76,7 +76,7 @@ function render() {
     '<div style="display:flex;gap:6px;margin-bottom:8px">'+
     ['ALL','BUY','HOLD','SELL','AAA','AA','A','BB'].map(f =>
 
-      '<button onclick="window.location.href=\'eqs.html?filter='+f+'\'" style="padding:3px 10px;font-size:8px;font-family:var(--fu);font-weight:700;border:1px solid var(--b2);background:'+(filter===f||(!filter&&f==='ALL')?'var(--g5)':'transparent')+';color:'+(filter===f||(!filter&&f==='ALL')?'var(--g1)':'var(--t3)')+';cursor:pointer">'+f+'</button>'
+      '<button onclick="window.location.href=\'eqs.html?filter='+f+'\'" style="padding:3px 10px;font-size:9px;font-family:var(--fu);font-weight:700;border:1px solid var(--b2);background:'+(filter===f||(!filter&&f==='ALL')?'var(--g5)':'transparent')+';color:'+(filter===f||(!filter&&f==='ALL')?'var(--g1)':'var(--t3)')+';cursor:pointer">'+f+'</button>'
     ).join('') +
     '</div>'+
     '<table class="dt"><thead><tr>'+

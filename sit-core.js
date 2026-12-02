@@ -22,7 +22,7 @@ const SIT = {
   checkAuth() {
     const s = this.getSession();
     if (s && s.user) return s;
-    const pub = { user: 'visitante', loginAt: Date.now(), lastTeam: 'FLA', anonymous: true };
+    const pub = { user: 'visitante', loginAt: Date.now(), lastTeam: 'PAL', anonymous: true };
     this.setSession(pub);
     return pub;
   },
@@ -43,7 +43,7 @@ const SIT = {
     // H2H
     if (raw.startsWith('H2H')) {
       const parts = raw.replace('H2H','').trim().split(/\s+/);
-      const t1 = parts[0]||'FLA', t2 = parts[1]||'RM';
+      const t1 = parts[0]||'PAL', t2 = parts[1]||'PSG';
       window.location.href = `h2h.html?t1=${t1}&t2=${t2}`; return;
     }
     // MRKT
@@ -63,12 +63,12 @@ const SIT = {
     if (raw === 'BACK') { window.history.back(); return; }
     // TECH
     if (raw === 'TECH') {
-      const key = this.getSession()?.lastTeam || 'FLA';
+      const key = this.getSession()?.lastTeam || 'PAL';
       window.location.href = `tech.html?team=${key}`; return;
     }
     // BLACKCARD / BLACK
     if (['BLACKCARD','BLACK','BC'].includes(raw)) {
-      const key = this.getSession()?.lastTeam || 'FLA';
+      const key = this.getSession()?.lastTeam || 'PAL';
       window.location.href = `blackcard.html?team=${key}`; return;
     }
 
@@ -139,7 +139,7 @@ const SIT = {
         <div class="tb-cmd">
           <span class="sit-cursor"></span>
           <input type="text" id="cmd-input"
-                 placeholder="${activePage||'MON'} › Digite um comando — FLA &lt;GO&gt; · PEDRO/FLA &lt;GO&gt; · MUNDIAL &lt;GO&gt;"
+                 placeholder="${activePage||'MON'} › Digite um comando — PAL &lt;GO&gt; · MUNDIAL &lt;GO&gt;"
                  autocomplete="off" spellcheck="false">
           <div id="cmd-sugs" class="tb-suggestions"></div>
         </div>
@@ -160,7 +160,7 @@ const SIT = {
     const items = Object.entries(db).map(([k,t]) => {
       const col = t.chgN > 0 ? 'tup' : t.chgN < 0 ? 'tdn' : 'tv';
       const arr = t.chgN > 0 ? '▲' : t.chgN < 0 ? '▼' : '●';
-      return `<span class="ti" onclick="SIT.go('${k}')"><span class="tn">${t.tk}</span> <span class="${col}">${arr} ${t.vpi}%</span> <span class="${col}" style="font-size:8px">${t.chg}</span></span><span class="tsep">·</span>`;
+      return `<span class="ti" onclick="SIT.go('${k}')"><span class="tn">${t.tk}</span> <span class="${col}">${arr} ${t.vpi}%</span> <span class="${col}" style="font-size:9px">${t.chg}</span></span><span class="tsep">·</span>`;
     }).join('');
     const el = document.getElementById('ticker');
     if (el) el.innerHTML = items + items; // doubled for infinite scroll
@@ -316,7 +316,7 @@ const SIT = {
       <div class="status-bar">
         <div class="sb-item">SIT v11 <b style="color:var(--g1)">◉</b></div>
         <div class="sb-item" id="sb-datasource">
-          <span style="color:var(--a1);font-size:7px">○ CARREGANDO...</span>
+          <span style="color:var(--a1);font-size:9px">○ CARREGANDO...</span>
         </div>
         ${extra || ''}
         <div class="sb-item">USUÁRIO <b>${(s.user||'—').split('@')[0]}</b></div>

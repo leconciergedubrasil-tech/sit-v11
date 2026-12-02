@@ -15,7 +15,7 @@
 .h2h-col{display:flex;flex-direction:column;gap:6px}
 .h2h-mid{display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:8px}
 .vs{font-size:22px;font-weight:700;color:var(--b3);font-family:var(--fu)}
-.h2h-metric{font-size:8px;color:var(--t4);font-family:var(--fu);text-align:center;margin-top:8px}
+.h2h-metric{font-size:9px;color:var(--t4);font-family:var(--fu);text-align:center;margin-top:8px}
 .h2h-bar{display:flex;height:16px;border-radius:2px;overflow:hidden;margin-bottom:2px}
 .h2h-bar-a{background:var(--g2);transition:width .4s}
 .h2h-bar-b{background:var(--r1);transition:width .4s;margin-left:auto}
@@ -43,12 +43,12 @@
     <div style="background:var(--bg0);padding:8px 14px;border-bottom:1px solid var(--b3);display:flex;align-items:center;gap:10px;flex-shrink:0">
       <span style="font-size:18px;font-weight:700;color:var(--a1);font-family:var(--fu);letter-spacing:1px">H2H</span>
       <span style="font-size:10px;color:var(--t2);font-family:var(--fu)">HEAD-TO-HEAD · ANÁLISE COMPARATIVA</span>
-      <button onclick="window.history.back()" style="margin-left:auto;padding:3px 8px;font-size:8px;border:1px solid var(--b2);background:transparent;color:var(--g2);cursor:pointer;font-family:var(--fu)">← BACK</button>
+      <button onclick="window.history.back()" style="margin-left:auto;padding:3px 8px;font-size:9px;border:1px solid var(--b2);background:transparent;color:var(--g2);cursor:pointer;font-family:var(--fu)">← BACK</button>
     </div>
     <div class="pick-wrap">
-      <label style="font-size:8px;color:var(--t4);font-family:var(--fu);align-self:center">TIME A</label>
+      <label style="font-size:9px;color:var(--t4);font-family:var(--fu);align-self:center">TIME A</label>
       <select id="sel-t1" onchange="reloadH2H()"></select>
-      <label style="font-size:8px;color:var(--t4);font-family:var(--fu);align-self:center">VS</label>
+      <label style="font-size:9px;color:var(--t4);font-family:var(--fu);align-self:center">VS</label>
       <select id="sel-t2" onchange="reloadH2H()"></select>
       <button onclick="reloadH2H()" style="padding:4px 14px;font-size:9px;border:1px solid var(--g2);background:rgba(0,255,65,.1);color:var(--g1);cursor:pointer;font-family:var(--fu);font-weight:700">ANALISAR &lt;GO&gt;</button>
     </div>
@@ -72,8 +72,8 @@ if (session) {
   SIT.setBreadcrumb([{label:'MON',href:'MON'},{label:'H2H'}]);
   const db   = SIT_DB.DB;
   const keys = Object.keys(db);
-  const t1def = (params.get('t1')||'FLA').toUpperCase();
-  const t2def = (params.get('t2')||'RM').toUpperCase();
+  const t1def = (params.get('t1')||'PAL').toUpperCase();
+  const t2def = (params.get('t2')||'PSG').toUpperCase();
 
   const opts = keys.map(k=>'<option value="'+k+'">'+db[k].tk+' — '+db[k].n+'</option>').join('');
   document.getElementById('sel-t1').innerHTML = opts;
@@ -84,8 +84,8 @@ if (session) {
   document.getElementById('nav-teams').innerHTML = keys.map(k=>{
     const col = db[k].chgN>0?'tup':'tdn';
     return '<div class="nav-item" onclick="SIT.go(\''+k+'\')">'+
-      '<span style="font-size:8px">●</span><span style="flex:1">'+db[k].tk+'</span>'+
-      '<span class="nav-item-val '+col+'" style="font-size:8px">'+db[k].vpi+'%</span></div>';
+      '<span style="font-size:9px">●</span><span style="flex:1">'+db[k].tk+'</span>'+
+      '<span class="nav-item-val '+col+'" style="font-size:9px">'+db[k].vpi+'%</span></div>';
   }).join('');
 
   reloadH2H();
@@ -121,7 +121,7 @@ if (session) {
       const fb = m.raw ? (m.label==='TDM'?(vb?t2.tdm:t2.tdm):(t2.rating)) : m.fmt(vb);
       return '<tr>'+
         '<td class="'+(aWins?'g':bWins?'r':'a')+'" style="text-align:right;font-weight:700">'+fa+'</td>'+
-        '<td class="dim" style="text-align:center;font-size:8px">'+m.label+'</td>'+
+        '<td class="dim" style="text-align:center;font-size:9px">'+m.label+'</td>'+
         '<td class="'+(bWins?'g':aWins?'r':'a')+'" style="font-weight:700">'+fb+'</td></tr>'+
         '<tr><td colspan="3" style="padding:0 0 6px"><div class="h2h-bar">'+
         '<div class="h2h-bar-a" style="width:'+pctA+'%"></div>'+
@@ -140,7 +140,7 @@ if (session) {
           '<span class="bg '+rc1+'">'+t1.rating+' '+t1.score+'</span>'+
         '</div>'+
         '<div class="card-dark" onclick="window.location.href=\'team.html?team='+k1+'\'" style="cursor:pointer">'+
-          '<div class="dim" style="font-size:7px">VPI</div><div class="big g">'+t1.vpi+'%</div>'+
+          '<div class="dim" style="font-size:9px">VPI</div><div class="big g">'+t1.vpi+'%</div>'+
         '</div>'+
         '<div class="card" style="font-size:9px;color:var(--t2);line-height:1.6">'+
           '<b>Liga:</b> '+t1.liga+'<br><b>Estádio:</b> '+t1.stadium+'<br><b>Técnico:</b> '+t1.coach+
@@ -151,7 +151,7 @@ if (session) {
         '<div class="vs">VS</div>'+
         '<table class="dt" style="margin-top:8px">'+rows+'</table>'+
         '<div class="card-dark" style="text-align:center;margin-top:8px">'+
-          '<div class="dim" style="font-size:7px">VANTAGEM</div>'+
+          '<div class="dim" style="font-size:9px">VANTAGEM</div>'+
           '<div style="font-size:14px;font-weight:700;color:var(--g1);font-family:var(--fu)">'+winner.tk+'</div>'+
         '</div>'+
       '</div>'+
@@ -162,7 +162,7 @@ if (session) {
           '<span class="bg '+rc2+'">'+t2.rating+' '+t2.score+'</span>'+
         '</div>'+
         '<div class="card-dark" onclick="window.location.href=\'team.html?team='+k2+'\'" style="cursor:pointer">'+
-          '<div class="dim" style="font-size:7px">VPI</div><div class="big g">'+t2.vpi+'%</div>'+
+          '<div class="dim" style="font-size:9px">VPI</div><div class="big g">'+t2.vpi+'%</div>'+
         '</div>'+
         '<div class="card" style="font-size:9px;color:var(--t2);line-height:1.6">'+
           '<b>Liga:</b> '+t2.liga+'<br><b>Estádio:</b> '+t2.stadium+'<br><b>Técnico:</b> '+t2.coach+
