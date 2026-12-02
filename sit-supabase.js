@@ -96,7 +96,7 @@ const LOADER = {
     if (!window.SIT_DB) return;
     const db = window.SIT_DB.DB;
     ranking.forEach(t => {
-      const k = t.key; if (!k) return;
+      const k = t.key || t.team_key; if (!k) return;
       if (db[k]) {
         // Atualizar campos reais no time existente
         ['vpi','pbi','rsi'].forEach(f => { if (t[f] != null) db[k][f] = parseFloat(t[f]); });
