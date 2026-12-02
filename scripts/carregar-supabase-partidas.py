@@ -90,21 +90,24 @@ def carregar_local(pasta):
 
 def enviar(url, chave, tabela, linhas):
     corpo = json.dumps(linhas).encode('utf-8')
+    cabecalhos = {
+        'apikey': chave,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates',
+    }
+    # Chaves JWT (formato antigo) vão também em Authorization; chaves sb_secret_ só em apikey.
+    if not chave.startswith('sb_'):
+        cabecalhos['Authorization'] = f'Bearer {chave}'
     req = urllib.request.Request(
         f'{url}/rest/v1/{tabela}?on_conflict=id',
-        data=corpo, method='POST',
-        headers={
-            'apikey': chave,
-            'Authorization': f'Bearer {chave}',
-            'Content-Type': 'application/json',
-            'Prefer': 'resolution=merge-duplicates',
-        },
+        data=corpo, method='POST', headers=cabecalhos,
     )
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             return r.status
     except urllib.error.HTTPError as e:
-        print(f'Erro HTTP {e.code} ao gravar em {tabela}', file=sys.stderr)
+        detalhe = e.read().decode('utf-8', 'replace')[:500]
+        print(f'Erro HTTP {e.code} ao gravar em {tabela}: {detalhe}', file=sys.stderr)
         return e.code
 
 
