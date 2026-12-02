@@ -68,7 +68,7 @@ const LOADER = {
 
   async _fromSupabase() {
     try {
-      const [ranking, fx, log] = await Promise.all([SB.getRanking(null,100), SB.getFX(), SB.getLastLog()]);
+      const [ranking, fx, log] = await Promise.all([SB.getRanking(null,200), SB.getFX(), SB.getLastLog()]);
       if (!ranking?.length) return false;
       this._log = log; this.source = 'supabase';
       this._mergeRanking(ranking);
