@@ -198,11 +198,20 @@ const SIT = {
       const results = SIT.autocomplete(q);
       if (!results.length) { sugs.style.display = 'none'; return; }
       sugs.innerHTML = results.map(r =>
-        `<div class="tb-sug-item" onclick="inp.value='';SIT.go('${r.cmd}')">
+        `<div class="tb-sug-item" data-cmd="${r.cmd}">
           <span class="tb-sug-cmd">${r.cmd}</span>
           <span class="tb-sug-desc">${r.desc}</span>
         </div>`).join('');
       sugs.style.display = 'block';
+    });
+
+    // Clique em sugestão: delegação com data-cmd (sem onclick inline)
+    if (sugs) sugs.addEventListener('click', e => {
+      const item = e.target.closest('.tb-sug-item');
+      if (!item || !item.dataset.cmd) return;
+      inp.value = '';
+      sugs.style.display = 'none';
+      SIT.go(item.dataset.cmd);
     });
 
     document.addEventListener('click', e => {
