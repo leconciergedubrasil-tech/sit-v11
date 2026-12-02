@@ -10,8 +10,8 @@ html,body{height:100%;overflow:hidden}
 
 /* ── Fonts ──────────────────────────────────────────────── */
 :root{
-  --fm:'Share Tech Mono',monospace;
-  --fu:'Rajdhani',sans-serif;
+  --fm:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --fu:'IBM Plex Sans Condensed','IBM Plex Sans',Arial,sans-serif;
 }
 
 /* ── Color System ───────────────────────────────────────── */
@@ -114,7 +114,7 @@ body::after{
 .mi{
   display:flex;align-items:center;
   padding:0 10px;
-  font-size:9px;font-weight:700;
+  font-size:11px;font-weight:700;
   color:var(--t3);
   cursor:pointer;
   border-right:1px solid var(--b1);
@@ -128,7 +128,7 @@ body::after{
 .mi:hover{background:var(--b1);color:var(--g1)}
 .mi.active{background:var(--g0);color:var(--g1);border-bottom:1px solid var(--g2)}
 .mi.plan{color:var(--a1);margin-left:auto;border-left:1px solid var(--b1);border-right:none}
-.mi.version{color:var(--t5);font-size:9px;font-weight:400;border-right:none}
+.mi.version{color:var(--t5);font-size:11px;font-weight:400;border-right:none}
 
 /* ── Topbar ──────────────────────────────────────────────── */
 .topbar{
@@ -149,7 +149,7 @@ body::after{
   color:var(--g1);line-height:1;font-family:var(--fu);
 }
 .tb-sub{
-  font-size:9px;color:var(--g4);letter-spacing:2.5px;
+  font-size:11px;color:var(--g4);letter-spacing:2.5px;
   text-transform:uppercase;font-family:var(--fu);margin-top:1px;
 }
 
@@ -170,7 +170,7 @@ body::after{
   outline:none;caret-color:var(--g1);
   letter-spacing:.3px;
 }
-.tb-cmd input::placeholder{color:var(--t5);font-size:10px}
+.tb-cmd input::placeholder{color:var(--t5);font-size:11px}
 
 /* Autocomplete */
 .tb-suggestions{
@@ -185,13 +185,13 @@ body::after{
   border-bottom:1px solid var(--b1);transition:background .1s;
 }
 .tb-sug-item:hover{background:var(--b1)}
-.tb-sug-cmd{color:var(--a1);font-family:var(--fm);font-weight:700;min-width:110px;font-size:10px}
-.tb-sug-desc{color:var(--t3);flex:1;font-size:9px;font-family:var(--fu)}
+.tb-sug-cmd{color:var(--a1);font-family:var(--fm);font-weight:700;min-width:110px;font-size:11px}
+.tb-sug-desc{color:var(--t3);flex:1;font-size:11px;font-family:var(--fu)}
 
 /* Right buttons */
 .tb-right{display:flex;align-items:stretch;flex-shrink:0}
 .tb-btn{
-  padding:0 10px;font-family:var(--fu);font-size:9px;font-weight:700;
+  padding:0 10px;font-family:var(--fu);font-size:11px;font-weight:700;
   color:var(--t3);background:transparent;border:none;border-left:1px solid var(--b1);
   cursor:pointer;letter-spacing:.5px;text-transform:uppercase;
   transition:all .1s;white-space:nowrap;
@@ -223,13 +223,13 @@ body::after{
 @keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 .ti{
   display:inline-flex;align-items:center;gap:4px;
-  padding:0 12px;cursor:pointer;font-size:9px;
+  padding:0 12px;cursor:pointer;font-size:11px;
   border-right:1px solid var(--b1);
   transition:background .1s;
 }
 .ti:hover{background:var(--b1)}
-.tn{font-family:var(--fu);font-weight:700;color:var(--t3);font-size:9px;letter-spacing:.5px}
-.tsep{color:var(--b2);padding:0 2px;font-size:9px}
+.tn{font-family:var(--fu);font-weight:700;color:var(--t3);font-size:11px;letter-spacing:.5px}
+.tsep{color:var(--b2);padding:0 2px;font-size:11px}
 
 /* ── Breadcrumb ──────────────────────────────────────────── */
 .breadcrumb{
@@ -240,9 +240,9 @@ body::after{
   padding:0 10px;gap:0;
   flex-shrink:0;
 }
-.bc-item{font-size:9px;color:var(--t4);font-family:var(--fu);letter-spacing:.5px}
+.bc-item{font-size:11px;color:var(--t4);font-family:var(--fu);letter-spacing:.5px}
 .bc-item.current{color:var(--g2);font-weight:600}
-.bc-sep{font-size:9px;color:var(--b3);padding:0 5px}
+.bc-sep{font-size:11px;color:var(--b3);padding:0 5px}
 
 /* ── Body ────────────────────────────────────────────────── */
 .sit-body{display:flex;flex:1;overflow:hidden}
@@ -259,13 +259,13 @@ body::after{
 .nav-lateral::-webkit-scrollbar{display:none}
 .nav-section{border-bottom:1px solid var(--b1);padding:4px 0}
 .nav-sec-hd{
-  font-size:9px;font-weight:700;color:var(--t5);
+  font-size:11px;font-weight:700;color:var(--t5);
   letter-spacing:1.5px;text-transform:uppercase;
   font-family:var(--fu);padding:5px 8px 3px;
 }
 .nav-item{
   display:flex;align-items:center;gap:5px;
-  padding:4px 8px;font-size:9px;
+  padding:4px 8px;font-size:11px;
   cursor:pointer;color:var(--t3);font-family:var(--fu);
   transition:all .1s;border-left:2px solid transparent;
   white-space:nowrap;overflow:hidden;
@@ -275,7 +275,7 @@ body::after{
   background:var(--g5);color:var(--g1);
   border-left-color:var(--g2);
 }
-.nav-item-val{margin-left:auto;font-family:var(--fm);font-size:9px}
+.nav-item-val{margin-left:auto;font-family:var(--fm);font-size:11px}
 
 /* ── Content ─────────────────────────────────────────────── */
 .sit-content{flex:1;display:flex;flex-direction:column;overflow:hidden}
@@ -288,13 +288,13 @@ body::after{
   flex-shrink:0;overflow:hidden;
 }
 .sb-item{
-  font-size:9px;color:var(--t4);font-family:var(--fu);
+  font-size:11px;color:var(--t4);font-family:var(--fu);
   padding:0 10px;border-right:1px solid var(--b1);
   white-space:nowrap;line-height:var(--statusbar-h);
 }
 .sb-item b{font-weight:700}
 .sb-clock{
-  font-size:9px;color:var(--g2);font-family:var(--fm);
+  font-size:11px;color:var(--g2);font-family:var(--fm);
   padding:0 10px;margin-left:auto;
   border-left:1px solid var(--b1);
 }
@@ -307,7 +307,7 @@ body::after{
   display:flex;flex-direction:column;overflow:hidden;
 }
 .ph{
-  font-size:9px;font-weight:700;color:var(--t4);
+  font-size:11px;font-weight:700;color:var(--t4);
   letter-spacing:1px;font-family:var(--fu);
   padding:4px 8px;border-bottom:1px solid var(--b1);
   flex-shrink:0;display:flex;align-items:center;gap:6px;
@@ -326,7 +326,7 @@ body::after{
 }
 .tabs-row::-webkit-scrollbar{display:none}
 .tab-btn{
-  padding:4px 11px;font-size:9px;font-family:var(--fu);
+  padding:4px 11px;font-size:11px;font-family:var(--fu);
   font-weight:700;letter-spacing:.5px;text-transform:uppercase;
   background:transparent;color:var(--t4);border:none;
   border-right:1px solid var(--b1);
@@ -356,19 +356,19 @@ body::after{
 /* Key-Value Grid */
 .kvg{display:grid;grid-template-columns:110px 1fr;gap:0}
 .kl{
-  font-size:9px;color:var(--t4);font-family:var(--fu);font-weight:600;
+  font-size:11px;color:var(--t4);font-family:var(--fu);font-weight:600;
   padding:3px 6px 3px 0;border-bottom:1px solid var(--b0);
   letter-spacing:.3px;text-transform:uppercase;
 }
 .kv{
-  font-size:9px;color:var(--t1);font-family:var(--fm);
+  font-size:11px;color:var(--t1);font-family:var(--fm);
   padding:3px 0 3px 6px;border-bottom:1px solid var(--b0);
 }
 
 /* Data table */
 .dt{width:100%;border-collapse:collapse}
 .dt th{
-  font-size:9px;font-weight:700;color:var(--t4);letter-spacing:.8px;
+  font-size:11px;font-weight:700;color:var(--t4);letter-spacing:.8px;
   font-family:var(--fu);padding:3px 6px;
   border-bottom:1px solid var(--b2);text-align:left;
   background:var(--bg0);text-transform:uppercase;
@@ -376,7 +376,7 @@ body::after{
 }
 .dt td{
   padding:3px 6px;border-bottom:1px solid var(--b0);
-  color:var(--t2);font-family:var(--fm);font-size:9px;
+  color:var(--t2);font-family:var(--fm);font-size:11px;
 }
 .dt td.r{text-align:right}
 .dt tr:hover td{background:rgba(0,255,65,.02)}
@@ -403,7 +403,7 @@ body::after{
 
 /* Section header */
 .sec{
-  font-size:9px;font-weight:700;color:var(--t4);
+  font-size:11px;font-weight:700;color:var(--t4);
   letter-spacing:1.5px;font-family:var(--fu);
   padding:5px 0 3px;text-transform:uppercase;
   border-bottom:1px solid var(--b1);margin-bottom:5px;
@@ -412,7 +412,7 @@ body::after{
 
 /* Rating badges */
 .bg{
-  font-size:9px;font-weight:700;padding:1px 5px;
+  font-size:11px;font-weight:700;padding:1px 5px;
   letter-spacing:.5px;font-family:var(--fu);
   display:inline-block;border:1px solid;
 }
@@ -469,3 +469,28 @@ body::after{
 @keyframes flash-r{0%,100%{color:var(--t1)}50%{color:var(--r1)}}
 .flash-up{animation:flash-g .6s ease}
 .flash-dn{animation:flash-r .6s ease}
+
+/* ═══════════════════════════════════════════════════════════
+   CELULAR (≤600px): barra superior em duas linhas, sem corte
+   ═══════════════════════════════════════════════════════════ */
+@media(max-width:600px){
+  .topbar{flex-wrap:wrap;height:auto;min-height:var(--topbar-h)}
+  #header{overflow-x:auto;scrollbar-width:none}
+  #header::-webkit-scrollbar{display:none}
+  .mi.version{display:none}
+  .mi{padding:0 8px}
+  .tb-cmd{flex:1 1 100%;order:9;border-right:none;border-top:1px solid var(--b1);padding:6px 8px;min-width:0}
+  .tb-cmd input{width:100%;min-width:0}
+  .tb-right{order:2}
+}
+
+/* Celular: tabelas rolam na horizontal dentro do próprio bloco; KPIs em grade de 2 colunas */
+@media(max-width:600px){
+  .dt{display:block;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+  .kpi-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi-cell{min-width:0}
+  .th-right{flex-wrap:wrap;gap:4px}
+}
+
+/* Celular: logotipo some para não sobrepor a navegação */
+@media(max-width:600px){ .tb-logo,.tb-sub{display:none} }

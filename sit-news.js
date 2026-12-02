@@ -91,20 +91,20 @@ window.NEWS = {
     const tag = tagCols[sentimento.trend] || 'hold';
     let html = '<div class="sec">'+titulo+'</div>';
     html += '<div style="display:flex;gap:8px;margin-bottom:8px;align-items:center">';
-    html += '<span class="bg '+tag+'" style="font-size:9px">'+sentimento.label+'</span>';
-    html += '<span class="dim" style="font-size:9px">'+sentimento.total+' artigos</span></div>';
+    html += '<span class="bg '+tag+'" style="font-size:11px">'+sentimento.label+'</span>';
+    html += '<span class="dim" style="font-size:11px">'+sentimento.total+' artigos</span></div>';
     const arts = sentimento.articles || [];
     if (!arts.length) {
-      html += '<div class="dim" style="padding:8px;font-size:9px">Configure GNews API para notícias em tempo real.</div>';
+      html += '<div class="dim" style="padding:8px;font-size:11px">Configure GNews API para notícias em tempo real.</div>';
     } else {
       arts.slice(0,6).forEach(function(a) {
         const c = a.sentiment==='positivo'?'var(--g2)':a.sentiment==='negativo'?'var(--r1)':'var(--t4)';
         const icon = a.sentiment==='positivo'?'▲':a.sentiment==='negativo'?'▼':'●';
         const date = a.publishedAt ? new Date(a.publishedAt).toLocaleDateString('pt-BR') : '';
         html += '<div style="display:flex;gap:6px;padding:5px 0;border-bottom:1px solid var(--b0);cursor:pointer" onclick="window.open(\''+a.url+'\',\'_blank\')">';
-        html += '<span style="color:'+c+';font-size:9px;flex-shrink:0">'+icon+'</span>';
-        html += '<div style="flex:1"><div style="font-size:9px;color:var(--t1)">'+a.title+'</div>';
-        html += '<div style="font-size:9px;color:var(--t5)">'+a.source+' · '+date+'</div></div></div>';
+        html += '<span style="color:'+c+';font-size:11px;flex-shrink:0">'+icon+'</span>';
+        html += '<div style="flex:1"><div style="font-size:11px;color:var(--t1)">'+a.title+'</div>';
+        html += '<div style="font-size:11px;color:var(--t5)">'+a.source+' · '+date+'</div></div></div>';
       });
     }
     return html;

@@ -184,7 +184,7 @@ const LOADER = {
   getStatusBadge() {
     const src = { supabase:'<span style="color:var(--g1)">● LIVE</span>', json:'<span style="color:var(--g2)">● JSON</span>', mock:'<span style="color:var(--a1)">○ MOCK</span>' }[this.source] || '';
     const upd = this._log?.collected_at ? new Date(this._log.collected_at).toLocaleString('pt-BR') : '';
-    return `<span style="font-size:9px;font-family:var(--fu)">${src}${upd?' · '+upd:''}</span>`;
+    return `<span style="font-size:11px;font-family:var(--fu)">${src}${upd?' · '+upd:''}</span>`;
   },
 };
 

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#00ff41">
   <meta name="mobile-web-app-capable" content="yes">
@@ -8,25 +9,25 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="apple-touch-icon" href="/icon.svg">
 <meta charset="UTF-8"><title>SIT · MRKT</title>
-<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="sit-shell.css">
 <style>
 .mrkt-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--b1);flex:1;overflow:hidden}
 .mrkt-panel{background:var(--bg1);display:flex;flex-direction:column;overflow:hidden}
-.trans-row{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--b0);font-size:9px;cursor:pointer;transition:background .1s}
+.trans-row{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--b0);font-size:11px;cursor:pointer;transition:background .1s}
 .trans-row:hover{background:rgba(0,255,65,.02)}
-.trans-player{flex:1;color:var(--t1);font-family:var(--fu);font-size:9px}
-.trans-from{font-size:9px;color:var(--t4);width:52px;text-align:center;flex-shrink:0}
+.trans-player{flex:1;color:var(--t1);font-family:var(--fu);font-size:11px}
+.trans-from{font-size:11px;color:var(--t4);width:52px;text-align:center;flex-shrink:0}
 .trans-arrow{color:var(--a1);flex-shrink:0}
-.trans-to{font-size:9px;color:var(--t2);width:52px;text-align:center;flex-shrink:0}
+.trans-to{font-size:11px;color:var(--t2);width:52px;text-align:center;flex-shrink:0}
 .trans-val{font-family:var(--fm);font-weight:700;width:60px;text-align:right;flex-shrink:0}
-.trans-pos{font-size:9px;font-family:var(--fu);font-weight:700;padding:1px 4px;border:1px solid var(--b2);color:var(--t4);flex-shrink:0}
-.odds-row{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--b0);font-size:9px}
-.odds-team{font-family:var(--fu);font-weight:700;color:var(--a1);width:52px;font-size:9px;flex-shrink:0}
-.odds-comp{flex:1;color:var(--t3);font-size:9px}
+.trans-pos{font-size:11px;font-family:var(--fu);font-weight:700;padding:1px 4px;border:1px solid var(--b2);color:var(--t4);flex-shrink:0}
+.odds-row{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--b0);font-size:11px}
+.odds-team{font-family:var(--fu);font-weight:700;color:var(--a1);width:52px;font-size:11px;flex-shrink:0}
+.odds-comp{flex:1;color:var(--t3);font-size:11px}
 .odds-val{font-family:var(--fm);font-weight:700;color:var(--g1);width:36px;text-align:right;flex-shrink:0}
-.odds-mv{font-family:var(--fm);font-size:9px;width:44px;text-align:right;flex-shrink:0}
-.window-badge{font-size:9px;font-family:var(--fu);font-weight:700;padding:1px 5px;border:1px solid}
+.odds-mv{font-family:var(--fm);font-size:11px;width:44px;text-align:right;flex-shrink:0}
+.window-badge{font-size:11px;font-family:var(--fu);font-weight:700;padding:1px 5px;border:1px solid}
 .window-open{color:var(--g1);border-color:var(--g3);background:rgba(0,255,65,.06)}
 .window-closed{color:var(--r1);border-color:var(--r2);background:rgba(255,51,51,.06)}
 </style>
@@ -55,12 +56,12 @@
   <div class="sit-content">
     <div style="background:var(--bg0);padding:6px 12px;border-bottom:1px solid var(--b3);display:flex;align-items:center;gap:8px;flex-shrink:0">
       <span style="font-size:18px;font-weight:700;color:var(--a1);font-family:var(--fu)">MRKT</span>
-      <span style="font-size:9px;color:var(--t3);font-family:var(--fu)">MERCADO DE TRANSFERÊNCIAS · ODDS · VALORES</span>
+      <span style="font-size:11px;color:var(--t3);font-family:var(--fu)">MERCADO DE TRANSFERÊNCIAS · ODDS · VALORES</span>
       <div style="margin-left:auto;display:flex;gap:4px">
         <span class="window-badge window-open">JAN 2026 ABERTA</span>
-        <span style="font-size:9px;color:var(--t4);font-family:var(--fu);padding:1px 6px">Fecha: 31 Jan</span>
+        <span style="font-size:11px;color:var(--t4);font-family:var(--fu);padding:1px 6px">Fecha: 31 Jan</span>
       </div>
-      <button onclick="window.history.back()" style="padding:2px 8px;font-size:9px;border:1px solid var(--b2);background:transparent;color:var(--g2);cursor:pointer;font-family:var(--fu)">← BACK</button>
+      <button onclick="window.history.back()" style="padding:2px 8px;font-size:11px;border:1px solid var(--b2);background:transparent;color:var(--g2);cursor:pointer;font-family:var(--fu)">← BACK</button>
     </div>
 
     <div class="tabs-row">
@@ -125,12 +126,12 @@ if (session) {
           return `<tr>
             <td style="font-weight:600;color:var(--t1)">${t.player}</td>
             <td><span class="trans-pos">${t.pos}</span></td>
-            <td class="dim" style="font-size:9px">${t.from}</td>
-            <td style="color:${col};font-size:10px">${isRen?'↺':'→'}</td>
-            <td style="font-size:9px;color:${col};font-weight:600">${t.to}</td>
+            <td class="dim" style="font-size:11px">${t.from}</td>
+            <td style="color:${col};font-size:11px">${isRen?'↺':'→'}</td>
+            <td style="font-size:11px;color:${col};font-weight:600">${t.to}</td>
             <td class="${isRen?'c':'g'}" style="font-weight:700;font-family:var(--fm)">${t.val}</td>
             <td class="${t.vpi>=80?'g':t.vpi>=65?'a':'r'}">${t.vpi}%</td>
-            <td class="dim" style="font-size:9px">${t.date}</td>
+            <td class="dim" style="font-size:11px">${t.date}</td>
           </tr>`;
         }).join('')+'</tbody></table>';
     }
@@ -148,7 +149,7 @@ if (session) {
         rows.map(([k,t])=>{
           const rc=t.rating==='BUY'?'buy':t.rating==='SELL'?'sell':'hold';
           return `<tr onclick="SIT.go('${k}')" style="cursor:pointer">
-            <td><span class="a" style="font-weight:700;font-family:var(--fu)">${t.tk}</span> <span class="dim" style="font-size:9px">${t.n.slice(0,14)}</span></td>
+            <td><span class="a" style="font-weight:700;font-family:var(--fu)">${t.tk}</span> <span class="dim" style="font-size:11px">${t.n.slice(0,14)}</span></td>
             <td class="dim">${t.liga}</td>
             <td class="g" style="font-weight:700">${t.val}</td>
             <td class="dim">${t.rev}</td>
@@ -170,9 +171,9 @@ if (session) {
             onclick="SIT.go('${m.tk.split('.')[0]}')">
             <span class="bg ${rc}">${m.r}</span>
             <span class="a" style="font-family:var(--fu);font-weight:700;width:64px">${m.tk}</span>
-            <span style="font-size:9px;color:var(--t2);flex:1">${m.d}</span>
+            <span style="font-size:11px;color:var(--t2);flex:1">${m.d}</span>
             <span class="bg ${rc}" style="margin-left:auto">${m.s}</span>
-            <span class="dim" style="font-size:9px;width:48px;text-align:right">${m.date}</span>
+            <span class="dim" style="font-size:11px;width:48px;text-align:right">${m.date}</span>
           </div>`;
         }).join('')+
         '<div class="sec" style="margin-top:12px">ANR HISTÓRICO — DETALHADO</div>'+
@@ -182,12 +183,12 @@ if (session) {
           return `<div style="border:1px solid var(--b1);padding:8px;margin-bottom:6px;cursor:pointer" onclick="SIT.go('${k}')">
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
               <span class="a" style="font-family:var(--fu);font-weight:700;font-size:12px">${t.tk}</span>
-              <span style="font-size:9px;color:var(--t2)">${t.n}</span>
-              <span class="g" style="margin-left:auto;font-size:9px">↑ ${anr.buy} BUY</span>
-              <span class="a" style="font-size:9px">= ${anr.hold} HOLD</span>
-              <span class="r" style="font-size:9px">↓ ${anr.sell} SELL</span>
+              <span style="font-size:11px;color:var(--t2)">${t.n}</span>
+              <span class="g" style="margin-left:auto;font-size:11px">↑ ${anr.buy} BUY</span>
+              <span class="a" style="font-size:11px">= ${anr.hold} HOLD</span>
+              <span class="r" style="font-size:11px">↓ ${anr.sell} SELL</span>
             </div>
-            <div style="display:flex;gap:8px;font-size:9px;color:var(--t4);font-family:var(--fu)">
+            <div style="display:flex;gap:8px;font-size:11px;color:var(--t4);font-family:var(--fu)">
               <span>CONSENSUS: <b style="color:var(--g1)">${anr.consensus}</b></span>
               <span>PT LOW: ${anr.pt_low}</span>
               <span>PT MID: ${anr.pt_mid}</span>

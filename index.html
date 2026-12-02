@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#00ff41">
   <meta name="mobile-web-app-capable" content="yes">
@@ -9,7 +10,7 @@
   <link rel="apple-touch-icon" href="/icon.svg">
 <meta charset="UTF-8">
 <title>SIT — Sport Intelligence Terminal</title>
-<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="sit-shell.css">
 <style>
 body{
@@ -43,8 +44,8 @@ body{
   color:var(--g1);font-family:var(--fu);line-height:1;
 }
 .lh-right{display:flex;flex-direction:column;gap:2px}
-.lh-sub{font-size:9px;letter-spacing:3px;color:var(--g4);font-family:var(--fu);text-transform:uppercase}
-.lh-v{font-size:9px;color:var(--t5);font-family:var(--fu)}
+.lh-sub{font-size:11px;letter-spacing:3px;color:var(--g4);font-family:var(--fu);text-transform:uppercase}
+.lh-v{font-size:11px;color:var(--t5);font-family:var(--fu)}
 .lh-cursor{
   width:2px;height:28px;background:var(--g1);
   animation:blink .8s step-end infinite;margin-right:4px;
@@ -53,12 +54,12 @@ body{
 /* Campo */
 .lf{display:flex;flex-direction:column;gap:3px;margin-bottom:12px}
 .lf label{
-  font-size:9px;font-weight:700;color:var(--t4);
+  font-size:11px;font-weight:700;color:var(--t4);
   font-family:var(--fu);letter-spacing:1.2px;text-transform:uppercase;
 }
 .lf input,.lf select{
   background:var(--bg1);border:1px solid var(--b2);
-  color:var(--g1);font-family:var(--fm);font-size:10.5px;
+  color:var(--g1);font-family:var(--fm);font-size:11px;
   padding:6px 9px;outline:none;
   transition:border-color .15s;
   appearance:none;
@@ -85,14 +86,14 @@ body{
   border-top:1px solid var(--b1);
 }
 .l-ind{
-  font-size:9px;font-family:var(--fu);font-weight:700;
+  font-size:11px;font-family:var(--fu);font-weight:700;
   color:var(--t5);padding:2px 5px;border:1px solid var(--b1);
   letter-spacing:.4px;
 }
 .l-ind.active{color:var(--g3);border-color:var(--b2)}
 
 /* Footer externo */
-.l-copy{font-size:9px;color:var(--t5);font-family:var(--fu);letter-spacing:.5px}
+.l-copy{font-size:11px;color:var(--t5);font-family:var(--fu);letter-spacing:.5px}
 </style>
 </head>
 <body>

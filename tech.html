@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#00ff41">
   <meta name="mobile-web-app-capable" content="yes">
@@ -8,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="apple-touch-icon" href="/icon.svg">
 <meta charset="UTF-8"><title>SIT · TECH</title>
-<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="sit-shell.css">
 </head>
 <body class="sit-layout">
@@ -19,7 +20,7 @@
       <div class="nav-sec-hd">Funções</div>
       <div class="nav-item" onclick="SIT.go('MON')"><span class="t3">◉</span><span>MONITOR</span></div>
       <div class="nav-item active"><span class="g">■</span><span>TECH</span></div>
-      <div class="nav-item" onclick="SIT.go('MUNDIAL')"><span style="font-size:9px">🏆</span><span>MUNDIAL</span></div>
+      <div class="nav-item" onclick="SIT.go('MUNDIAL')"><span style="font-size:11px">🏆</span><span>MUNDIAL</span></div>
       <div class="nav-item" onclick="SIT.go('HELP')"><span class="t3">?</span><span>HELP</span></div>
     </div>
     <div class="nav-section"><div class="nav-sec-hd">Times</div><div id="nav-teams"></div></div>
@@ -27,7 +28,7 @@
   <div class="sit-content">
     <div style="background:var(--bg0);padding:6px 12px;border-bottom:1px solid var(--b3);display:flex;align-items:center;gap:8px;flex-shrink:0">
       <span style="font-size:18px;font-weight:700;color:var(--a1);font-family:var(--fu)">TECH</span>
-      <button onclick="window.history.back()" style="margin-left:auto;padding:2px 8px;font-size:9px;border:1px solid var(--b2);background:transparent;color:var(--g2);cursor:pointer;font-family:var(--fu)">← BACK</button>
+      <button onclick="window.history.back()" style="margin-left:auto;padding:2px 8px;font-size:11px;border:1px solid var(--b2);background:transparent;color:var(--g2);cursor:pointer;font-family:var(--fu)">← BACK</button>
     </div>
     <div style="flex:1;overflow-y:auto;padding:12px" id="main-content"></div>
   </div>
@@ -46,7 +47,7 @@ if (session) {
   const db = SIT_DB.DB;
   document.getElementById('nav-teams').innerHTML = Object.entries(db).map(([k,t]) =>
     '<div class="nav-item" onclick="SIT.go(\''+k+'\')">'+
-    '<span class="'+(t.rating==='BUY'?'g':t.rating==='SELL'?'r':'a')+'" style="font-size:9px">●</span>'+
+    '<span class="'+(t.rating==='BUY'?'g':t.rating==='SELL'?'r':'a')+'" style="font-size:11px">●</span>'+
     '<span style="flex:1">'+t.tk+'</span>'+
     '<span class="nav-item-val '+(t.chgN>0?'tup':'tdn')+'">'+t.vpi+'%</span></div>'
   ).join('');
@@ -83,9 +84,9 @@ function render() {
       {l:'VPI',v:ind.vpi+'%',c:ind.vpi>=75?'var(--g1)':'var(--a1)',s:'calculado'},
       {l:'TDM',v:ind.tdm,c:IND.TDM.color(ind.tdm),s:'domínio'},
       {l:'SIT-QUANT',v:ind.quant.score.toFixed(1),c:'var(--g1)',s:ind.quant.rating},
-    ].map(it=>'<div class="card-dark"><div class="dim" style="font-size:9px">'+it.l+'</div>'+
+    ].map(it=>'<div class="card-dark"><div class="dim" style="font-size:11px">'+it.l+'</div>'+
       '<div style="font-size:18px;font-weight:700;font-family:var(--fu);color:'+it.c+'">'+it.v+'</div>'+
-      '<div class="dim" style="font-size:9px">'+it.s+'</div></div>'
+      '<div class="dim" style="font-size:11px">'+it.s+'</div></div>'
     ).join('')+'</div>'+
     '<div class="sec">HISTÓRICO VPI</div>'+
     '<table class="dt"><thead><tr><th>DATA</th><th>ADVERSÁRIO</th><th>PLACAR</th><th>VPI</th><th>RSI PARCIAL</th></tr></thead><tbody>'+

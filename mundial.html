@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#00ff41">
   <meta name="mobile-web-app-capable" content="yes">
@@ -8,17 +9,17 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="apple-touch-icon" href="/icon.svg">
 <meta charset="UTF-8"><title>SIT · MUNDIAL DE CLUBES 2026</title>
-<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="sit-shell.css">
 <style>
-.mc-team{display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid var(--b0);font-size:10px}
+.mc-team{display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid var(--b0);font-size:11px}
 .mc-team a{color:var(--a1);text-decoration:none;cursor:pointer}
 .mc-team .mc-nome{flex:1;font-family:var(--fu);color:var(--t2)}
-.mc-team .mc-sem{color:var(--t3);font-size:9px}
-.mc-row{display:flex;gap:8px;padding:4px 8px;border-bottom:1px solid var(--b0);font-size:10px;font-family:var(--fu)}
+.mc-team .mc-sem{color:var(--t3);font-size:11px}
+.mc-row{display:flex;gap:8px;padding:4px 8px;border-bottom:1px solid var(--b0);font-size:11px;font-family:var(--fu)}
 .mc-row .mc-data{width:90px;color:var(--t3)}
 .mc-row .mc-jogo{flex:1;color:var(--t2)}
-.mc-nota{padding:8px 12px;font-size:9px;color:var(--t3);font-family:var(--fu)}
+.mc-nota{padding:8px 12px;font-size:11px;color:var(--t3);font-family:var(--fu)}
 </style>
 </head>
 <body class="sit-layout">
@@ -37,7 +38,7 @@
   <div class="sit-content" style="position:relative">
     <div style="background:var(--bg0);padding:6px 12px;border-bottom:1px solid var(--b3);display:flex;align-items:center;gap:8px;flex-shrink:0">
       <span style="font-size:18px;font-weight:700;color:var(--a1);font-family:var(--fu)">🏆 MUNDIAL DE CLUBES 2026</span>
-      <span style="font-size:9px;color:var(--t3);font-family:var(--fu)">FIFA · Catar · 9 a 16 de dezembro de 2026</span>
+      <span style="font-size:11px;color:var(--t3);font-family:var(--fu)">FIFA · Catar · 9 a 16 de dezembro de 2026</span>
       <span class="bg buy" style="margin-left:auto">4 TIMES</span>
     </div>
 
@@ -97,9 +98,30 @@ if (session) {
       ).join('');
   }
 
+  // Gráficos a partir de sit_matches (placar já do ponto de vista do time: "gf-gc")
+  function graficoResultados(nome, jogos) {
+    const v = jogos.filter(j => { const [a,b] = j.score.split('-').map(Number); return a > b; }).length;
+    const e = jogos.filter(j => { const [a,b] = j.score.split('-').map(Number); return a === b; }).length;
+    const d = jogos.length - v - e;
+    const gf = jogos.reduce((s,j) => s + Number(j.score.split('-')[0]), 0);
+    const gc = jogos.reduce((s,j) => s + Number(j.score.split('-')[1]), 0);
+    const W = 360, tot = Math.max(jogos.length, 1);
+    const seg = (n, cor, x) => '<rect x="'+x+'" y="0" width="'+(n/tot*W)+'" height="14" fill="'+cor+'"/>';
+    const bar = (a, b, cor1, cor2) => { const m = Math.max(a, b, 1); return '<rect x="0" y="0" width="'+(a/m*W)+'" height="8" fill="'+cor1+'"/><rect x="0" y="12" width="'+(b/m*W)+'" height="8" fill="'+cor2+'"/>'; };
+    return '<div style="padding:6px 8px;border-bottom:1px solid var(--b0)">' +
+      '<div style="font-size:11px;color:var(--t2);font-family:var(--fu);margin-bottom:4px">'+nome+' · V '+v+' · E '+e+' · D '+d+' · GP '+gf+' · GC '+gc+'</div>' +
+      '<svg viewBox="0 0 '+W+' 14" width="100%" height="14" role="img" aria-label="Vitórias, empates e derrotas">'+
+        seg(v,'var(--g1)',0)+seg(e,'var(--a1)',v/tot*W)+seg(d,'var(--r1)',(v+e)/tot*W)+'</svg>' +
+      '<svg viewBox="0 0 '+W+' 20" width="100%" height="20" role="img" aria-label="Gols marcados e sofridos" style="margin-top:4px">'+
+        bar(gf,gc,'var(--g1)','var(--r1)')+'</svg>' +
+      '<div style="font-size:11px;color:var(--t3)">verde: gols marcados · vermelho: gols sofridos</div></div>';
+  }
+
   async function renderResultados() {
     const bloco = document.createElement('div');
     bloco.innerHTML = '<div class="sec">ÚLTIMOS JOGOS (SUPABASE)</div>';
+    const graficos = document.createElement('div');
+    graficos.innerHTML = '<div class="sec">GRÁFICOS · RESULTADOS</div>';
     for (const t of MUNDIAL_TIMES.filter(x => x.link)) {
       const linhas = document.createElement('div');
       try {
@@ -108,12 +130,14 @@ if (session) {
           ? jogos.map(j => '<div class="mc-row"><span class="mc-data">' + j.match_date.split('-').reverse().join('/') +
               '</span><span class="mc-jogo">' + t.nome + ' x ' + j.opponent + ' (' + (j.is_home ? 'casa' : 'fora') + ')</span><span>' + j.score + '</span></div>').join('')
           : '<div class="mc-nota">' + t.nome + ': nenhum jogo gravado.</div>';
+        if (jogos.length) graficos.insertAdjacentHTML('beforeend', graficoResultados(t.nome, jogos));
       } catch (e) {
         console.warn('[MUNDIAL] falha ao ler sit_matches', e && e.message);
         linhas.innerHTML = '<div class="mc-nota">' + t.nome + ': dados indisponíveis agora.</div>';
       }
       bloco.appendChild(linhas);
     }
+    bloco.appendChild(graficos);
     return bloco;
   }
 

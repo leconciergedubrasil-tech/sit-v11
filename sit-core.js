@@ -160,7 +160,7 @@ const SIT = {
     const items = Object.entries(db).map(([k,t]) => {
       const col = t.chgN > 0 ? 'tup' : t.chgN < 0 ? 'tdn' : 'tv';
       const arr = t.chgN > 0 ? '▲' : t.chgN < 0 ? '▼' : '●';
-      return `<span class="ti" onclick="SIT.go('${k}')"><span class="tn">${t.tk}</span> <span class="${col}">${arr} ${t.vpi}%</span> <span class="${col}" style="font-size:9px">${t.chg}</span></span><span class="tsep">·</span>`;
+      return `<span class="ti" onclick="SIT.go('${k}')"><span class="tn">${t.tk}</span> <span class="${col}">${arr} ${t.vpi}%</span> <span class="${col}" style="font-size:11px">${t.chg}</span></span><span class="tsep">·</span>`;
     }).join('');
     const el = document.getElementById('ticker');
     if (el) el.innerHTML = items + items; // doubled for infinite scroll
@@ -316,7 +316,7 @@ const SIT = {
       <div class="status-bar">
         <div class="sb-item">SIT v11 <b style="color:var(--g1)">◉</b></div>
         <div class="sb-item" id="sb-datasource">
-          <span style="color:var(--a1);font-size:9px">○ CARREGANDO...</span>
+          <span style="color:var(--a1);font-size:11px">○ CARREGANDO...</span>
         </div>
         ${extra || ''}
         <div class="sb-item">USUÁRIO <b>${(s.user||'—').split('@')[0]}</b></div>

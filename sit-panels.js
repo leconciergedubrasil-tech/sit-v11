@@ -148,13 +148,13 @@ const PANELS = {
         display:flex;align-items:center;gap:1px;padding:0 6px;
         flex-shrink:0;height:24px;overflow-x:auto;
       ">
-        <span style="font-size:9px;color:var(--t5);font-family:var(--fu);letter-spacing:1px;margin-right:4px;white-space:nowrap">PAINÉIS ↗</span>
+        <span style="font-size:11px;color:var(--t5);font-family:var(--fu);letter-spacing:1px;margin-right:4px;white-space:nowrap">PAINÉIS ↗</span>
         ${Object.entries(this.CATALOG).map(([id, cfg]) => `
           <button
             id="panelbtn-${id}"
             onclick="PANELS.toggle('${id}')"
             style="
-              padding:2px 8px;font-size:9px;font-family:var(--fu);font-weight:700;
+              padding:2px 8px;font-size:11px;font-family:var(--fu);font-weight:700;
               background:transparent;border:1px solid var(--b1);color:var(--t4);
               cursor:pointer;white-space:nowrap;letter-spacing:.3px;
               transition:all .1s;height:18px;
@@ -165,15 +165,15 @@ const PANELS = {
         `).join('')}
         <div style="margin-left:auto;display:flex;gap:2px">
           <button onclick="PANELS.openLayout('trader')"
-            style="padding:2px 8px;font-size:9px;font-family:var(--fu);border:1px solid var(--b2);background:rgba(0,255,65,.05);color:var(--g3);cursor:pointer">
+            style="padding:2px 8px;font-size:11px;font-family:var(--fu);border:1px solid var(--b2);background:rgba(0,255,65,.05);color:var(--g3);cursor:pointer">
             ⊞ TRADER
           </button>
           <button onclick="PANELS.openLayout('analyst')"
-            style="padding:2px 8px;font-size:9px;font-family:var(--fu);border:1px solid var(--b2);background:rgba(0,255,65,.05);color:var(--g3);cursor:pointer">
+            style="padding:2px 8px;font-size:11px;font-family:var(--fu);border:1px solid var(--b2);background:rgba(0,255,65,.05);color:var(--g3);cursor:pointer">
             ⊞ ANALYST
           </button>
           <button onclick="PANELS.closeAll()"
-            style="padding:2px 8px;font-size:9px;font-family:var(--fu);border:1px solid var(--r2);background:transparent;color:var(--r1);cursor:pointer">
+            style="padding:2px 8px;font-size:11px;font-family:var(--fu);border:1px solid var(--r2);background:transparent;color:var(--r1);cursor:pointer">
             ✕ FECHAR TUDO
           </button>
         </div>

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#00ff41">
   <meta name="mobile-web-app-capable" content="yes">
@@ -9,15 +10,15 @@
   <link rel="apple-touch-icon" href="/icon.svg">
 <meta charset="UTF-8">
 <title>SIT · ATHLETE</title>
-<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="sit-shell.css">
 <style>
 .ath-hd{background:var(--bg0);padding:8px 14px;border-bottom:1px solid var(--b3);display:flex;align-items:center;gap:10px;flex-shrink:0}
 .ath-name{font-size:18px;font-weight:700;color:var(--g1);font-family:var(--fu);letter-spacing:1px}
-.ath-pos{font-size:10px;color:var(--a1);font-family:var(--fu)}
+.ath-pos{font-size:11px;color:var(--a1);font-family:var(--fu)}
 .ath-right{margin-left:auto;display:flex;gap:6px}
 .radar-wrap{position:relative;width:200px;height:200px;margin:0 auto}
-.radar-lbl{position:absolute;font-size:9px;color:var(--t3);font-family:var(--fu);text-align:center;white-space:nowrap}
+.radar-lbl{position:absolute;font-size:11px;color:var(--t3);font-family:var(--fu);text-align:center;white-space:nowrap}
 </style>
 </head>
 <body class="sit-layout">
@@ -40,11 +41,11 @@
       <span class="bg" id="ath-rating">—</span>
       <span id="ath-vpi" style="font-size:11px">—</span>
       <div class="ath-right">
-        <span class="dim" id="ath-meta" style="font-size:9px"></span>
-        <button onclick="window.history.back()" style="padding:3px 8px;font-size:9px;border:1px solid var(--b2);background:transparent;color:var(--g2);cursor:pointer;font-family:var(--fu)">← BACK</button>
-        <button id="btn-fav" onclick="addFav()" style="padding:3px 8px;font-size:9px;border:1px solid var(--b2);background:transparent;color:var(--a1);cursor:pointer;font-family:var(--fu)">★ FAVE</button>
-        <button id="btn-vault-a" onclick="enviarAtletaParaVault()" style="padding:2px 8px;font-size:9px;border:1px solid var(--p2);background:transparent;color:var(--p1);cursor:pointer;font-family:var(--fu);font-weight:700">⬆ VAULT</button>
-        <button onclick="goTeam()" style="padding:3px 8px;font-size:9px;border:1px solid var(--b2);background:transparent;color:var(--t2);cursor:pointer;font-family:var(--fu)" id="btn-team">← TIME</button>
+        <span class="dim" id="ath-meta" style="font-size:11px"></span>
+        <button onclick="window.history.back()" style="padding:3px 8px;font-size:11px;border:1px solid var(--b2);background:transparent;color:var(--g2);cursor:pointer;font-family:var(--fu)">← BACK</button>
+        <button id="btn-fav" onclick="addFav()" style="padding:3px 8px;font-size:11px;border:1px solid var(--b2);background:transparent;color:var(--a1);cursor:pointer;font-family:var(--fu)">★ FAVE</button>
+        <button id="btn-vault-a" onclick="enviarAtletaParaVault()" style="padding:2px 8px;font-size:11px;border:1px solid var(--p2);background:transparent;color:var(--p1);cursor:pointer;font-family:var(--fu);font-weight:700">⬆ VAULT</button>
+        <button onclick="goTeam()" style="padding:3px 8px;font-size:11px;border:1px solid var(--b2);background:transparent;color:var(--t2);cursor:pointer;font-family:var(--fu)" id="btn-team">← TIME</button>
       </div>
     </div>
     <div class="tabs-row" id="tabs"></div>
@@ -99,9 +100,9 @@ if (session) {
       const act = a.n===athName?' active':'';
       const url = 'athlete.html?team='+teamKey+'&athlete='+encodeURIComponent(a.n);
       return '<div class="nav-item'+act+'" onclick="window.location.href=\''+url+'\'" style="gap:4px">'+
-        '<span class="dim" style="font-size:9px;width:28px">'+a.pos+'</span>'+
-        '<span style="flex:1;font-size:9px">'+a.n.split(' ').slice(-1)[0]+'</span>'+
-        '<span class="'+(a.vpi>=80?'g':a.vpi>=65?'a':'r')+'" style="font-size:9px">'+a.vpi+'%</span></div>';
+        '<span class="dim" style="font-size:11px;width:28px">'+a.pos+'</span>'+
+        '<span style="flex:1;font-size:11px">'+a.n.split(' ').slice(-1)[0]+'</span>'+
+        '<span class="'+(a.vpi>=80?'g':a.vpi>=65?'a':'r')+'" style="font-size:11px">'+a.vpi+'%</span></div>';
     }).join('');
 
     // Tabs
@@ -133,11 +134,11 @@ if (session) {
 
     if (tab==='DES') {
       return '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:10px">'+
-        '<div class="card-dark"><div class="dim" style="font-size:9px">VPI</div><div class="big '+(a.vpi>=80?'g':a.vpi>=65?'a':'r')+'">'+a.vpi+'%</div></div>'+
-        '<div class="card-dark"><div class="dim" style="font-size:9px">PBI</div><div class="big '+(a.pbi>25?'r':'a')+'">'+a.pbi+'%</div></div>'+
-        '<div class="card-dark"><div class="dim" style="font-size:9px">GOLS</div><div class="big g">'+a.gols+'</div></div>'+
-        '<div class="card-dark"><div class="dim" style="font-size:9px">ASSISTS</div><div class="big a">'+a.ass+'</div></div>'+
-        '<div class="card-dark"><div class="dim" style="font-size:9px">MINUTOS</div><div class="big">'+a.min+'</div></div></div>'+
+        '<div class="card-dark"><div class="dim" style="font-size:11px">VPI</div><div class="big '+(a.vpi>=80?'g':a.vpi>=65?'a':'r')+'">'+a.vpi+'%</div></div>'+
+        '<div class="card-dark"><div class="dim" style="font-size:11px">PBI</div><div class="big '+(a.pbi>25?'r':'a')+'">'+a.pbi+'%</div></div>'+
+        '<div class="card-dark"><div class="dim" style="font-size:11px">GOLS</div><div class="big g">'+a.gols+'</div></div>'+
+        '<div class="card-dark"><div class="dim" style="font-size:11px">ASSISTS</div><div class="big a">'+a.ass+'</div></div>'+
+        '<div class="card-dark"><div class="dim" style="font-size:11px">MINUTOS</div><div class="big">'+a.min+'</div></div></div>'+
         '<div style="display:grid;grid-template-columns:1fr 220px;gap:10px">'+
         '<div>'+
         '<div class="sec">IDENTITY DATA</div>'+
@@ -158,17 +159,17 @@ if (session) {
         renderRadar(radarAttrs, radarVals)+
         '</div></div>'+
         '<div class="sec" style="margin-top:8px">PERFIL DE CARREIRA</div>'+
-        '<div class="card" style="font-size:10px;color:var(--t2);line-height:1.7">'+(a.bio||'Perfil em desenvolvimento.')+'</div>';
+        '<div class="card" style="font-size:11px;color:var(--t2);line-height:1.7">'+(a.bio||'Perfil em desenvolvimento.')+'</div>';
     }
     if (tab==='TECH') {
       return '<div class="sec">ANÁLISE TÉCNICA — INDICADORES VPI/PBI</div>'+
         '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px">'+
         radarAttrs.map((attr,i)=>'<div class="card-dark">'+
-          '<div class="dim" style="font-size:9px">'+attr+'</div>'+
+          '<div class="dim" style="font-size:11px">'+attr+'</div>'+
           '<div style="display:flex;align-items:center;gap:6px;margin-top:4px">'+
           '<div style="flex:1;height:4px;background:var(--bg0);border-radius:2px">'+
           '<div style="width:'+radarVals[i]+'%;height:100%;background:'+(radarVals[i]>=80?'var(--g1)':radarVals[i]>=65?'var(--a1)':'var(--r1)')+';border-radius:2px"></div></div>'+
-          '<span class="'+(radarVals[i]>=80?'g':radarVals[i]>=65?'a':'r')+'" style="font-size:9px;font-weight:700">'+radarVals[i]+'</span>'+
+          '<span class="'+(radarVals[i]>=80?'g':radarVals[i]>=65?'a':'r')+'" style="font-size:11px;font-weight:700">'+radarVals[i]+'</span>'+
           '</div></div>'
         ).join('')+'</div>'+
         '<div class="sec">COMPARAÇÃO POSICIONAL (LIGA)</div>'+
@@ -233,14 +234,14 @@ if (session) {
           {lbl:'VALOR INTRÍNSECO',val:viNorm.toFixed(1),col:marginCol},
           {lbl:'MARGEM SEGURANÇA',val:margin.toFixed(1)+'%',col:marginCol},
           {lbl:'SCORE GRAHAM',val:score+'/7',col:score>=5?'var(--g1)':score>=3?'var(--a1)':'var(--r1)'},
-        ].map(it=>'<div class="card-dark"><div class="dim" style="font-size:9px">'+it.lbl+'</div>'+
+        ].map(it=>'<div class="card-dark"><div class="dim" style="font-size:11px">'+it.lbl+'</div>'+
           '<div style="font-size:18px;font-weight:700;font-family:var(--fu);color:'+it.col+'">'+it.val+'</div></div>'
         ).join('')+'</div>'+
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+
         '<div><div class="sec">CHECKLIST GRAHAM</div>'+
         checklist.map(c=>'<div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--b0)">'+
           '<span style="color:'+(c.pass?'var(--g1)':'var(--r1)')+'">'+(c.pass?'✓':'✗')+'</span>'+
-          '<span style="font-size:9px;color:var(--t2)">'+c.item+'</span></div>'
+          '<span style="font-size:11px;color:var(--t2)">'+c.item+'</span></div>'
         ).join('')+'</div>'+
         '<div><div class="sec">PARÂMETROS DO MODELO</div>'+
         '<table class="ft">'+
@@ -277,13 +278,13 @@ if (session) {
           ].map(c=>{
             const col=c.v>75?'var(--g1)':c.v>55?'var(--a1)':'var(--r1)';
             return '<div style="display:flex;align-items:center;gap:8px;padding:3px 0;border-bottom:1px solid var(--b0)">'+
-              '<span style="width:140px;font-size:9px;font-family:var(--fu);color:var(--t4)">'+c.lbl+'</span>'+
+              '<span style="width:140px;font-size:11px;font-family:var(--fu);color:var(--t4)">'+c.lbl+'</span>'+
               '<div style="flex:1;height:3px;background:var(--bg0);border-radius:2px">'+
               '<div style="width:'+c.v+'%;height:100%;background:'+col+';border-radius:2px"></div></div>'+
-              '<span style="width:28px;text-align:right;font-family:var(--fm);font-size:9px;color:'+col+'">'+c.v+'</span></div>';
+              '<span style="width:28px;text-align:right;font-family:var(--fm);font-size:11px;color:'+col+'">'+c.v+'</span></div>';
           }).join('')+
           '<div style="margin-top:8px;padding:6px;background:var(--bg0);border:1px solid var(--b1)">'+
-          '<span style="font-size:9px;font-family:var(--fu);font-weight:700;color:var(--p1)">'+label+'</span>'+
+          '<span style="font-size:11px;font-family:var(--fu);font-weight:700;color:var(--p1)">'+label+'</span>'+
           '</div></div>'+
         '</div>';
     }
@@ -313,20 +314,20 @@ if (session) {
           {lbl:'RISK SCORE',v:total.toFixed(1),   c:col},
           {lbl:'NÍVEL',     v:label,               c:col},
           {lbl:'LESÕES',    v:(a.inj||[]).length+' ep.',c:(a.inj||[]).length>1?'var(--r1)':'var(--g1)'},
-        ].map(it=>'<div class="card-dark"><div class="dim" style="font-size:9px">'+it.lbl+'</div>'+
+        ].map(it=>'<div class="card-dark"><div class="dim" style="font-size:11px">'+it.lbl+'</div>'+
           '<div style="font-size:18px;font-weight:700;font-family:var(--fu);color:'+it.c+'">'+it.v+'</div></div>'
         ).join('')+'</div>'+
         '<div class="sec">FATORES DE RISCO</div>'+
         fatores.map(f=>{
           const fc=f.v<10?'var(--g1)':f.v<25?'var(--a1)':'var(--r1)';
           return '<div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--b0)">'+
-            '<span style="width:90px;font-size:9px;font-family:var(--fu);color:var(--t4)">'+f.lbl+'</span>'+
+            '<span style="width:90px;font-size:11px;font-family:var(--fu);color:var(--t4)">'+f.lbl+'</span>'+
             '<div style="flex:1;height:4px;background:var(--bg0);border-radius:2px">'+
             '<div style="width:'+Math.min(f.v*2,100)+'%;height:100%;background:'+fc+';border-radius:2px"></div></div>'+
-            '<span style="width:28px;text-align:right;font-family:var(--fm);font-size:9px;color:'+fc+'">'+f.v+'</span>'+
-            '<span style="width:100px;font-size:9px;color:var(--t5);text-align:right">'+f.note+'</span></div>';
+            '<span style="width:28px;text-align:right;font-family:var(--fm);font-size:11px;color:'+fc+'">'+f.v+'</span>'+
+            '<span style="width:100px;font-size:11px;color:var(--t5);text-align:right">'+f.note+'</span></div>';
         }).join('')+
-        '<div class="card" style="margin-top:8px;font-size:9px;color:var(--t2);line-height:1.7">'+
+        '<div class="card" style="margin-top:8px;font-size:11px;color:var(--t2);line-height:1.7">'+
         '<b class="a">Cláusula rescisória:</b> '+a.clause+'<br>'+
         '<b class="a">Exposição cambial:</b> '+(a.nat!=='Brasil'?'Alta — atleta estrangeiro':'Baixa — atleta nacional')+'<br>'+
         '<b class="'+(total<40?'g':'r')+'">Recomendação:</b> '+(total<20?'Exposição segura':total<40?'Monitorar PBI':'Reduzir exposição — risco elevado')+
@@ -355,12 +356,12 @@ if (session) {
           {lbl:'DOMINÂNCIA',   v:Math.round(domN), c:'var(--g2)'},
           {lbl:'ESTABILIDADE', v:Math.round(stabN),c:'var(--c1)'},
           {lbl:'POSICIONAMENTO',v:Math.round(posN),c:'var(--a1)'},
-        ].map(it=>'<div class="card-dark"><div class="dim" style="font-size:9px">'+it.lbl+'</div>'+
+        ].map(it=>'<div class="card-dark"><div class="dim" style="font-size:11px">'+it.lbl+'</div>'+
           '<div style="font-size:18px;font-weight:700;font-family:var(--fu);color:'+it.c+'">'+it.v+'</div>'+
           '<div style="height:2px;background:var(--bg0);border-radius:1px;margin-top:4px">'+
           '<div style="width:'+it.v+'%;height:100%;background:'+it.c+';border-radius:1px"></div></div></div>'
         ).join('')+'</div>'+
-        '<div class="card" style="font-size:9px;color:var(--t2);line-height:1.8">'+
+        '<div class="card" style="font-size:11px;color:var(--t2);line-height:1.8">'+
         '<b class="p">Equilíbrio Nash aplicado:</b> '+label+'<br>'+
         'O atleta <b class="g">'+a.n+'</b> está em posição estratégica '+
         (nash>75?'ótima — nenhum concorrente pode melhorar sem que ele responda adequadamente.':
@@ -410,20 +411,20 @@ if (session) {
         '<div class="card-dark" style="text-align:center;padding:16px;margin-bottom:8px">'+
         '<div style="font-size:28px;font-weight:700;font-family:var(--fu);color:var(--p1);letter-spacing:4px">'+tipo+'</div>'+
         '<div style="font-size:11px;color:var(--t1);font-family:var(--fu);margin-top:4px">'+arq+'</div>'+
-        '<div style="font-size:9px;color:var(--t4);margin-top:2px">'+a.pos+' · '+a.nat+'</div>'+
+        '<div style="font-size:11px;color:var(--t4);margin-top:2px">'+a.pos+' · '+a.nat+'</div>'+
         '</div>'+
-        '<div class="card" style="font-size:9px;color:var(--t2);line-height:1.6">'+desc+'</div>'+
+        '<div class="card" style="font-size:11px;color:var(--t2);line-height:1.6">'+desc+'</div>'+
         '</div>'+
         '<div><div class="sec" style="margin-top:0">DIMENSÕES</div>'+
         dims.map(d=>{
           const isA = d.v===d.a;
           return '<div style="margin-bottom:10px">'+
-            '<div style="display:flex;justify-content:space-between;font-size:9px;font-family:var(--fu);color:var(--t4);margin-bottom:3px">'+
+            '<div style="display:flex;justify-content:space-between;font-size:11px;font-family:var(--fu);color:var(--t4);margin-bottom:3px">'+
             '<span>'+(isA?'<b style="color:var(--p1)">':'')+d.la+(isA?'</b>':'')+'</span>'+
             '<span>'+(!isA?'<b style="color:var(--p1)">':'')+d.lb+(!isA?'</b>':'')+'</span></div>'+
             '<div style="height:8px;background:var(--bg0);border-radius:4px;position:relative;overflow:hidden">'+
             '<div style="position:absolute;'+(isA?'left:0':'right:0')+';width:65%;height:100%;background:var(--p1);opacity:.4;border-radius:4px"></div>'+
-            '<div style="position:absolute;'+(isA?'left:10%':'right:10%')+';top:50%;transform:translateY(-50%);font-size:10px;font-weight:700;font-family:var(--fu);color:var(--p1)">'+d.v+'</div>'+
+            '<div style="position:absolute;'+(isA?'left:10%':'right:10%')+';top:50%;transform:translateY(-50%);font-size:11px;font-weight:700;font-family:var(--fu);color:var(--p1)">'+d.v+'</div>'+
             '</div></div>';
         }).join('')+'</div></div>';
     }
@@ -450,7 +451,7 @@ if (session) {
           {lbl:'LABEL',        v:label,                c:effCol},
           {lbl:'OUTPUT TOTAL', v:Math.round(output),  c:'var(--g2)'},
           {lbl:'ENTROPY',      v:entropy.toFixed(2),  c:entropy<0.2?'var(--g1)':'var(--r1)'},
-        ].map(it=>'<div class="card-dark"><div class="dim" style="font-size:9px">'+it.lbl+'</div>'+
+        ].map(it=>'<div class="card-dark"><div class="dim" style="font-size:11px">'+it.lbl+'</div>'+
           '<div style="font-size:18px;font-weight:700;font-family:var(--fu);color:'+it.c+'">'+it.v+'</div></div>'
         ).join('')+'</div>'+
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+
@@ -465,10 +466,10 @@ if (session) {
         '</table></div>'+
         '<div><div class="sec">FÓRMULA FEYNMANN</div>'+
         '<div style="background:var(--bg0);border:1px solid var(--b2);padding:8px;border-left:2px solid var(--g3)">'+
-        '<pre style="font-family:var(--fm);font-size:9px;color:var(--g3);white-space:pre-wrap">EFF = Output / Input × Penalty\n\nOutput  = '+Math.round(output)+'\nInput   = '+Math.round(input)+'\nEntropy = '+entropy.toFixed(3)+'\nPenalty = '+penalty.toFixed(3)+'\n\nEFF     = '+effN.toFixed(1)+'</pre>'+
+        '<pre style="font-family:var(--fm);font-size:11px;color:var(--g3);white-space:pre-wrap">EFF = Output / Input × Penalty\n\nOutput  = '+Math.round(output)+'\nInput   = '+Math.round(input)+'\nEntropy = '+entropy.toFixed(3)+'\nPenalty = '+penalty.toFixed(3)+'\n\nEFF     = '+effN.toFixed(1)+'</pre>'+
         '</div></div></div>';
     }
-    return '<div class="dim" style="padding:8px;font-size:10px">Tab <span class="a">'+tab+'</span> — em desenvolvimento.</div>';
+    return '<div class="dim" style="padding:8px;font-size:11px">Tab <span class="a">'+tab+'</span> — em desenvolvimento.</div>';
   }
 
   function gaugeRingSimple(val, col, label) {
@@ -482,10 +483,10 @@ if (session) {
         '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="8"'+
           ' stroke-dasharray="'+dash.toFixed(1)+' '+circ.toFixed(1)+'"'+
           ' stroke-linecap="butt" transform="rotate(-90 '+cx+' '+cy+')" opacity=".85"/>'+
-        '<text x="'+cx+'" y="'+(cy-4)+'" text-anchor="middle" fill="'+col+'" font-size="18" font-weight="700" font-family="Rajdhani">'+Math.round(val)+'</text>'+
-        (lines[1]?'<text x="'+cx+'" y="'+(cy+12)+'" text-anchor="middle" fill="var(--t4)" font-size="7" font-family="Rajdhani">'+lines[0]+'</text>'+
-        '<text x="'+cx+'" y="'+(cy+23)+'" text-anchor="middle" fill="'+col+'" font-size="9" font-weight="700" font-family="Rajdhani">'+lines[1]+'</text>':
-        '<text x="'+cx+'" y="'+(cy+12)+'" text-anchor="middle" fill="var(--t4)" font-size="8" font-family="Rajdhani">'+lines[0]+'</text>')+
+        '<text x="'+cx+'" y="'+(cy-4)+'" text-anchor="middle" fill="'+col+'" font-size="18" font-weight="700" font-family="IBM Plex Sans Condensed">'+Math.round(val)+'</text>'+
+        (lines[1]?'<text x="'+cx+'" y="'+(cy+12)+'" text-anchor="middle" fill="var(--t4)" font-size="7" font-family="IBM Plex Sans Condensed">'+lines[0]+'</text>'+
+        '<text x="'+cx+'" y="'+(cy+23)+'" text-anchor="middle" fill="'+col+'" font-size="9" font-weight="700" font-family="IBM Plex Sans Condensed">'+lines[1]+'</text>':
+        '<text x="'+cx+'" y="'+(cy+12)+'" text-anchor="middle" fill="var(--t4)" font-size="8" font-family="IBM Plex Sans Condensed">'+lines[0]+'</text>')+
       '</svg></div>';
   }
 

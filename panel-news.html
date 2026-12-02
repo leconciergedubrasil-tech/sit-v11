@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#00ff41">
   <meta name="mobile-web-app-capable" content="yes">
@@ -8,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="apple-touch-icon" href="/icon.svg">
 <meta charset="UTF-8"><title>SIT · NEWS</title>
-<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="sit-shell.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -21,11 +22,11 @@ body{background:var(--bg0);color:var(--t1);font-family:var(--fm);
   display:flex;align-items:center;gap:6px;padding:0 8px;
   flex-shrink:0;cursor:move;-webkit-app-region:drag;
 }
-.ph-title{font-size:9px;font-weight:700;color:var(--t4);font-family:var(--fu);letter-spacing:1px;flex:1}
-.ph-live{display:flex;align-items:center;gap:4px;font-size:9px;color:var(--g3);font-family:var(--fu)}
+.ph-title{font-size:11px;font-weight:700;color:var(--t4);font-family:var(--fu);letter-spacing:1px;flex:1}
+.ph-live{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--g3);font-family:var(--fu)}
 .ph-close{
   background:transparent;border:none;color:var(--t4);cursor:pointer;
-  font-size:10px;padding:0 2px;-webkit-app-region:no-drag;
+  font-size:11px;padding:0 2px;-webkit-app-region:no-drag;
 }
 .ph-close:hover{color:var(--r1)}
 .news-list{flex:1;overflow-y:auto;padding:4px 6px}
@@ -35,14 +36,14 @@ body{background:var(--bg0);color:var(--t1);font-family:var(--fm);
 }
 .news-item:hover{background:rgba(0,255,65,.02)}
 .news-tag{
-  font-size:9px;font-weight:700;padding:1px 4px;font-family:var(--fu);
+  font-size:11px;font-weight:700;padding:1px 4px;font-family:var(--fu);
   letter-spacing:.5px;border:1px solid;height:fit-content;margin-top:1px;flex-shrink:0;
 }
-.news-txt{font-size:9px;color:var(--t1);line-height:1.4;flex:1}
-.news-time{font-size:9px;color:var(--t5);font-family:var(--fu);flex-shrink:0;margin-top:1px}
+.news-txt{font-size:11px;color:var(--t1);line-height:1.4;flex:1}
+.news-time{font-size:11px;color:var(--t5);font-family:var(--fu);flex-shrink:0;margin-top:1px}
 .status-bar{height:18px;background:#000;border-top:1px solid var(--b1);
   display:flex;align-items:center;padding:0 8px;flex-shrink:0;gap:8px}
-.sb-txt{font-size:9px;color:var(--t5);font-family:var(--fu)}
+.sb-txt{font-size:11px;color:var(--t5);font-family:var(--fu)}
 </style>
 </head>
 <body>
@@ -50,7 +51,7 @@ body{background:var(--bg0);color:var(--t1);font-family:var(--fm);
   <div class="pulse-dot"></div>
   <span class="ph-title">NEWS · INSIDER FEED</span>
   <span class="ph-live">● AO VIVO</span>
-  <span id="ph-count" style="font-size:9px;color:var(--t5);font-family:var(--fu)"></span>
+  <span id="ph-count" style="font-size:11px;color:var(--t5);font-family:var(--fu)"></span>
   <button class="ph-close" onclick="window.close()" title="Fechar">✕</button>
 </div>
 <div class="news-list" id="news-list"></div>
