@@ -23,11 +23,14 @@ import os
 import sys
 import urllib.error
 import urllib.request
+import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DADOS = ROOT / 'docs' / 'dados' / 'football-data'
 FONTE = 'Football data provided by the Football-Data.org API'
+NS_SIT = uuid.UUID('6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f')  # namespace fixo para ids determinísticos
 
 # Times que o site acompanha. Chave = nome exato da Football-Data.org; valor = team_key em sit_teams.
 # PSG confirmado no Supabase: team_key 'PSG', fd_id 524.
@@ -62,16 +65,16 @@ def linhas_de_partida(partida, competicao):
         else:
             resultado = 'D'
         out.append({
+            'id': str(uuid.uuid5(NS_SIT, f"{TIMES_SIT[nome]}:{partida['id']}")),
             'team_key': TIMES_SIT[nome],
             'match_date': partida['utcDate'][:10],
-            'competicao': competicao,
-            'adversario': partida[adv_lado]['name'],
-            'mando': mando,
-            'gols_pro': gf,
-            'gols_contra': gc,
-            'resultado': resultado,
-            'fd_match_id': partida['id'],
-            'fonte': FONTE,
+            'opponent': partida[adv_lado]['name'],
+            'score': f'{gf}-{gc}',
+            'is_home': mando == 'casa',
+            'vpi_match': None,
+            'vpi_change': None,
+            'competition': competicao,
+            'created_at': datetime.now(timezone.utc).isoformat(),
         })
     return out
 
@@ -88,7 +91,7 @@ def carregar_local(pasta):
 def enviar(url, chave, tabela, linhas):
     corpo = json.dumps(linhas).encode('utf-8')
     req = urllib.request.Request(
-        f'{url}/rest/v1/{tabela}?on_conflict=team_key,fd_match_id',
+        f'{url}/rest/v1/{tabela}?on_conflict=id',
         data=corpo, method='POST',
         headers={
             'apikey': chave,
