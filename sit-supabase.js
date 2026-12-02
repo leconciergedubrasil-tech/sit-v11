@@ -37,7 +37,7 @@ const SB = {
     } catch(e) { console.warn(`[SB] rpc/${fn}: ${e.message}`); return null; }
   },
 
-  async getTeam(key)           { return (await this.get('sit_teams', `key=eq.${key}&select=*`))?.[0] || null; },
+  async getTeam(key)           { return (await this.get('sit_teams', `team_key=eq.${key}&select=*`))?.[0] || null; },
   async getAthletes(teamKey)   { return await this.get('sit_athletes', `team_key=eq.${teamKey}&order=vpi.desc&select=*`) || []; },
   async getMatches(teamKey, n=10) { return await this.get('sit_matches', `team_key=eq.${teamKey}&order=match_date.desc&limit=${n}`) || []; },
   async getRanking(liga, n=100){ let q=`order=vpi.desc&limit=${n}`; if(liga) q+=`&liga_id=eq.${liga}`; return await this.get('sit_ranking_vpi', q) || []; },
