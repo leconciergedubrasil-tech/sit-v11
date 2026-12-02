@@ -31,9 +31,9 @@ FONTE = 'Football data provided by the Football-Data.org API'
 
 # Times que o site acompanha. Chave = nome exato da Football-Data.org; valor = team_key em sit_teams.
 # PSG confirmado no Supabase: team_key 'PSG', fd_id 524.
-# Palmeiras (fd_id 1769) NÃO existe em sit_teams: a chave None impede a gravação até ser cadastrado.
+# Palmeiras cadastrado em sit_teams em 02/12/2026 (team_key 'PAL', fd_id 1769).
 TIMES_SIT = {
-    'SE Palmeiras': None,
+    'SE Palmeiras': 'PAL',
     'Paris Saint-Germain FC': 'PSG',
 }
 
