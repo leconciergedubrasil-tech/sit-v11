@@ -1,22 +1,23 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta charset="UTF-8"><title>SIT · CONFIG</title>
-<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="sit-shell.css">
 <style>
 .cfg-section{background:var(--bg1);border:1px solid var(--b1);padding:14px;margin-bottom:10px}
-.cfg-title{font-size:8px;font-weight:700;color:var(--a1);font-family:var(--fu);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.cfg-title{font-size:11px;font-weight:700;color:var(--a1);font-family:var(--fu);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px}
 .cfg-row{display:flex;flex-direction:column;gap:3px;margin-bottom:10px}
-.cfg-label{font-size:7.5px;font-weight:700;color:var(--t4);font-family:var(--fu);letter-spacing:.8px;text-transform:uppercase}
-.cfg-input{background:var(--bg0);border:1px solid var(--b2);color:var(--g1);font-family:var(--fm);font-size:10px;padding:5px 8px;outline:none;transition:border-color .15s}
+.cfg-label{font-size:11px;font-weight:700;color:var(--t4);font-family:var(--fu);letter-spacing:.8px;text-transform:uppercase}
+.cfg-input{background:var(--bg0);border:1px solid var(--b2);color:var(--g1);font-family:var(--fm);font-size:11px;padding:5px 8px;outline:none;transition:border-color .15s}
 .cfg-input:focus{border-color:var(--g2)}
 .cfg-input::placeholder{color:var(--t5)}
-.cfg-btn{padding:5px 14px;font-size:8px;font-family:var(--fu);font-weight:700;letter-spacing:.5px;border:1px solid var(--g3);background:rgba(0,255,65,.08);color:var(--g1);cursor:pointer;transition:all .1s;margin-top:4px}
+.cfg-btn{padding:5px 14px;font-size:11px;font-family:var(--fu);font-weight:700;letter-spacing:.5px;border:1px solid var(--g3);background:rgba(0,255,65,.08);color:var(--g1);cursor:pointer;transition:all .1s;margin-top:4px}
 .cfg-btn:hover{background:rgba(0,255,65,.16);border-color:var(--g1)}
 .cfg-btn.danger{border-color:var(--r2);background:rgba(255,51,51,.08);color:var(--r1)}
-.cfg-hint{font-size:7.5px;color:var(--t5);font-family:var(--fu)}
-.cfg-status{font-size:8px;font-family:var(--fu);font-weight:700;padding:2px 6px;border:1px solid}
+.cfg-hint{font-size:11px;color:var(--t5);font-family:var(--fu)}
+.cfg-status{font-size:11px;font-family:var(--fu);font-weight:700;padding:2px 6px;border:1px solid}
 .ok{color:var(--g2);border-color:var(--g3)}.fail{color:var(--r1);border-color:var(--r2)}.warn{color:var(--a1);border-color:var(--a3)}
 </style>
 </head>
@@ -35,8 +36,8 @@
   <div class="sit-content">
     <div style="background:var(--bg0);padding:6px 12px;border-bottom:1px solid var(--b3);display:flex;align-items:center;gap:8px;flex-shrink:0">
       <span style="font-size:18px;font-weight:700;color:var(--a1);font-family:var(--fu)">⚙ CONFIG</span>
-      <span style="font-size:9px;color:var(--t3);font-family:var(--fu)">CONFIGURAÇÕES DO TERMINAL</span>
-      <button onclick="window.history.back()" style="margin-left:auto;padding:2px 8px;font-size:7.5px;border:1px solid var(--b2);background:transparent;color:var(--g2);cursor:pointer;font-family:var(--fu)">← BACK</button>
+      <span style="font-size:11px;color:var(--t3);font-family:var(--fu)">CONFIGURAÇÕES DO TERMINAL</span>
+      <button onclick="window.history.back()" style="margin-left:auto;padding:2px 8px;font-size:11px;border:1px solid var(--b2);background:transparent;color:var(--g2);cursor:pointer;font-family:var(--fu)">← BACK</button>
     </div>
 
     <div style="flex:1;overflow-y:auto;padding:10px 12px">
@@ -93,7 +94,7 @@
       <!-- Sessão -->
       <div class="cfg-section">
         <div class="cfg-title">👤 SESSÃO ATUAL</div>
-        <div id="session-info" style="font-size:9px;color:var(--t2);line-height:1.8"></div>
+        <div id="session-info" style="font-size:11px;color:var(--t2);line-height:1.8"></div>
         <div style="display:flex;gap:6px;margin-top:8px">
           <button class="cfg-btn" onclick="testAll()">✓ TESTAR TUDO</button>
           <button class="cfg-btn danger" onclick="clearAll()">✕ LIMPAR TUDO</button>
@@ -124,12 +125,10 @@ if (session) {
   document.getElementById('cfg-vault-token').value = localStorage.getItem('sit_vault_token') || '';
   document.getElementById('cfg-gnews').value     = localStorage.getItem('sit_gnews_key') || '';
 
-  // Info da sessão
+  // Info da sessão (sem planos/limites)
   const s = SIT.getSession() || {};
   document.getElementById('session-info').innerHTML =
     `Usuário: <b style="color:var(--t1)">${s.user||'—'}</b><br>`+
-    `Plano: <b style="color:${AUTH.cfg.color}">${AUTH.plan}</b><br>`+
-    `Sessões permitidas: <b>${AUTH.cfg.max_sessions===Infinity?'∞':AUTH.cfg.max_sessions}</b><br>`+
     `Login: ${s.loginAt?new Date(s.loginAt).toLocaleString('pt-BR'):'—'}`;
 
   function setStatus(id, ok, msg) {

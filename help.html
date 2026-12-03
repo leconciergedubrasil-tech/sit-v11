@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#00ff41">
   <meta name="mobile-web-app-capable" content="yes">
@@ -8,11 +9,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="apple-touch-icon" href="/icon.svg">
 <meta charset="UTF-8"><title>SIT · HELP</title>
-<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="sit-shell.css">
 <style>
 .cmd-table{width:100%;border-collapse:collapse;margin-bottom:16px}
-.cmd-table td{padding:5px 8px;border-bottom:1px solid var(--b1);font-size:9px}
+.cmd-table td{padding:5px 8px;border-bottom:1px solid var(--b1);font-size:11px}
 .cmd-table td:first-child{color:var(--g1);font-family:var(--fm);font-weight:700;width:180px}
 .cmd-table td:last-child{color:var(--t2)}
 </style>
@@ -33,14 +34,14 @@
   <div class="sit-content">
     <div style="background:var(--bg0);padding:8px 14px;border-bottom:1px solid var(--b3);display:flex;align-items:center;gap:10px;flex-shrink:0">
       <span style="font-size:18px;font-weight:700;color:var(--a1);font-family:var(--fu)">HELP</span>
-      <span style="font-size:10px;color:var(--t2);font-family:var(--fu)">MANUAL DE COMANDOS — SIT v11</span>
-      <button onclick="window.history.back()" style="margin-left:auto;padding:3px 8px;font-size:8px;border:1px solid var(--b2);background:transparent;color:var(--g2);cursor:pointer;font-family:var(--fu)">← BACK</button>
+      <span style="font-size:11px;color:var(--t2);font-family:var(--fu)">MANUAL DE COMANDOS — SIT v11</span>
+      <button onclick="window.history.back()" style="margin-left:auto;padding:3px 8px;font-size:11px;border:1px solid var(--b2);background:transparent;color:var(--g2);cursor:pointer;font-family:var(--fu)">← BACK</button>
     </div>
     <div style="flex:1;overflow-y:auto;padding:12px">
       <div class="sec" id="s-nav">NAVEGAÇÃO PRINCIPAL</div>
       <table class="cmd-table">
         <tr><td>MON &lt;GO&gt;</td><td>Monitor Global — dashboard principal</td></tr>
-        <tr><td>COPA &lt;GO&gt;</td><td>Copa do Mundo 2026 — 48 seleções</td></tr>
+        <tr><td>MUNDIAL &lt;GO&gt;</td><td>Mundial de Clubes 2026 — 4 times</td></tr>
         <tr><td>H2H &lt;GO&gt;</td><td>Head-to-Head — comparação entre times</td></tr>
         <tr><td>H2H FLA RM &lt;GO&gt;</td><td>H2H direto entre dois times</td></tr>
         <tr><td>MRKT &lt;GO&gt;</td><td>Mercado de transferências</td></tr>
@@ -66,7 +67,6 @@
       <table class="cmd-table">
         <tr><td>PEDRO/FLA &lt;GO&gt;</td><td>Dossiê do atleta Pedro no Flamengo</td></tr>
         <tr><td>VINI/RM &lt;GO&gt;</td><td>Vinícius Jr. no Real Madrid</td></tr>
-        <tr><td>HAALAND/MCI &lt;GO&gt;</td><td>Haaland no Manchester City</td></tr>
         <tr><td>NEYMAR/ALS &lt;GO&gt;</td><td>Neymar no Al Nassr</td></tr>
       </table>
       <div class="sec" id="s-inds">INDICADORES SIT — 13 MÓDULOS</div>
@@ -76,16 +76,16 @@
         <tr><td>KII</td><td>Key Intelligence Index — posição do time vs informação de mercado</td></tr>
         <tr><td>RSI</td><td>Relative Strength Index — força relativa</td></tr>
         <tr><td>TDM</td><td>Transferência de Domínio de Mercado — GOLDEN/SILVER/BRONZE</td></tr>
-        <tr><td>GRAHAM</td><td>Valor intrínseco e margem de segurança ◆ PROFESSIONAL+</td></tr>
-        <tr><td>BUFFETT</td><td>Qualidade de franquia e moat competitivo ◆ DIAMOND</td></tr>
-        <tr><td>BLACKROCK</td><td>Risco sistêmico e fatores macro ◆ DIAMOND</td></tr>
-        <tr><td>NASH</td><td>Teoria dos jogos e equilíbrio estratégico ◆ DIAMOND</td></tr>
-        <tr><td>JUNG</td><td>Psicometria esportiva e perfil arquetípico ◆ DIAMOND</td></tr>
-        <tr><td>FEYNMANN</td><td>Modelagem física de padrões de movimento ◆ DIAMOND</td></tr>
-        <tr><td>SCHRÖDINGER</td><td>Probabilidade quântica de resultados ◆ DIAMOND</td></tr>
-        <tr><td>SIT-QUANT</td><td>Modelo proprietário de quantificação de valor ◆ DIAMOND</td></tr>
+        <tr><td>GRAHAM</td><td>Valor intrínseco e margem de segurança</td></tr>
+        <tr><td>BUFFETT</td><td>Qualidade de franquia e moat competitivo</td></tr>
+        <tr><td>BLACKROCK</td><td>Risco sistêmico e fatores macro</td></tr>
+        <tr><td>NASH</td><td>Teoria dos jogos e equilíbrio estratégico</td></tr>
+        <tr><td>JUNG</td><td>Psicometria esportiva e perfil arquetípico</td></tr>
+        <tr><td>FEYNMANN</td><td>Modelagem física de padrões de movimento</td></tr>
+        <tr><td>SCHRÖDINGER</td><td>Probabilidade quântica de resultados</td></tr>
+        <tr><td>SIT-QUANT</td><td>Modelo proprietário de quantificação de valor</td></tr>
       </table>
-      <div class="card" style="font-size:9px;color:var(--t3);line-height:1.8;margin-top:8px">
+      <div class="card" style="font-size:11px;color:var(--t3);line-height:1.8;margin-top:8px">
         <b class="g">SIT v11 — CARDINAL PROTOCOL</b> · © 2026 · Todos os indicadores e dados são propriedade intelectual do SIT. Uso restrito a assinantes autorizados.
       </div>
     </div>

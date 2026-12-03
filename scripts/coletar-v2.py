@@ -11,7 +11,7 @@ import urllib.request, urllib.error, urllib.parse
 FD_API_KEY    = os.environ.get('FD_API_KEY', '')
 SUPABASE_URL  = os.environ.get('SUPABASE_URL', '')
 SUPABASE_KEY  = os.environ.get('SUPABASE_KEY', '')
-RAPID_API_KEY = os.environ.get('RAPID_API_KEY', '62f175b146msh1c15d0dc3145aafp1fd6f4jsn4e740bf01163')
+RAPID_API_KEY = os.environ.get('RAPID_API_KEY', '')
 NOW           = datetime.now(timezone.utc).isoformat()
 START         = time.time()
 

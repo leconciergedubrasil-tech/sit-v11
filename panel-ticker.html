@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#00ff41">
   <meta name="mobile-web-app-capable" content="yes">
@@ -8,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="apple-touch-icon" href="/icon.svg">
 <meta charset="UTF-8"><title>SIT · TICKER</title>
-<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="sit-shell.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -22,12 +23,12 @@ body{background:#000;color:var(--t1);font-family:var(--fm);
 .ticker-inner{display:flex;white-space:nowrap;animation:ticker 60s linear infinite}
 .ticker-inner:hover{animation-play-state:paused}
 @keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
-.ti{display:inline-flex;align-items:center;gap:4px;padding:0 12px;cursor:pointer;font-size:9px;border-right:1px solid var(--b1);transition:background .1s}
+.ti{display:inline-flex;align-items:center;gap:4px;padding:0 12px;cursor:pointer;font-size:11px;border-right:1px solid var(--b1);transition:background .1s}
 .ti:hover{background:var(--b1)}
-.tn{font-family:var(--fu);font-weight:700;color:var(--t3);font-size:8px;letter-spacing:.5px}
+.tn{font-family:var(--fu);font-weight:700;color:var(--t3);font-size:11px;letter-spacing:.5px}
 .tsep{color:var(--b2);padding:0 2px}
-.sit-logo{padding:0 10px;font-size:10px;font-weight:700;color:var(--g1);font-family:var(--fu);letter-spacing:2px;flex-shrink:0;border-right:1px solid var(--b2)}
-.clk{font-size:8px;color:var(--g3);font-family:var(--fm);padding:0 8px;flex-shrink:0;border-left:1px solid var(--b1)}
+.sit-logo{padding:0 10px;font-size:11px;font-weight:700;color:var(--g1);font-family:var(--fu);letter-spacing:2px;flex-shrink:0;border-right:1px solid var(--b2)}
+.clk{font-size:11px;color:var(--g3);font-family:var(--fm);padding:0 8px;flex-shrink:0;border-left:1px solid var(--b1)}
 </style>
 </head>
 <body>
@@ -48,7 +49,7 @@ function render(){
     return `<span class="ti" onclick="bc.postMessage({type:'NAV',cmd:'${k}'})">
       <span class="tn">${t.tk.split('.')[0]}</span>
       <span class="${col}">${arr} ${t.vpi}%</span>
-      <span class="${col}" style="font-size:7px">${t.chg}</span>
+      <span class="${col}" style="font-size:11px">${t.chg}</span>
     </span><span class="tsep">·</span>`;
   }).join('');
   const el=document.getElementById('ticker');

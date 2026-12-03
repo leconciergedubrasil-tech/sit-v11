@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#00ff41">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <link rel="apple-touch-icon" href="/icon.svg">
+<meta charset="UTF-8"><title>SIT · MUNDIAL DE CLUBES 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sit-shell.css">
+<style>
+.mc-team{display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid var(--b0);font-size:11px}
+.mc-team a{color:var(--a1);text-decoration:none;cursor:pointer}
+.mc-team .mc-nome{flex:1;font-family:var(--fu);color:var(--t2)}
+.mc-team .mc-sem{color:var(--t3);font-size:11px}
+.mc-row{display:flex;gap:8px;padding:4px 8px;border-bottom:1px solid var(--b0);font-size:11px;font-family:var(--fu)}
+.mc-row .mc-data{width:90px;color:var(--t3)}
+.mc-row .mc-jogo{flex:1;color:var(--t2)}
+.mc-nota{padding:8px 12px;font-size:11px;color:var(--t3);font-family:var(--fu)}
+</style>
+</head>
+<body class="sit-layout">
+<div id="header"></div>
+<div class="sit-body">
+  <div class="nav-lateral">
+    <div class="nav-section">
+      <div class="nav-sec-hd">Funções</div>
+      <div class="nav-item" id="nav-mon"><span class="t3">◉</span><span>MONITOR</span></div>
+      <div class="nav-item active"><span>🏆</span><span>MUNDIAL</span></div>
+      <div class="nav-item" id="nav-h2h"><span class="t3">⇄</span><span>H2H</span></div>
+      <div class="nav-item" id="nav-eqs"><span class="t3">⊞</span><span>SCREENER</span></div>
+    </div>
+  </div>
+
+  <div class="sit-content" style="position:relative">
+    <div style="background:var(--bg0);padding:6px 12px;border-bottom:1px solid var(--b3);display:flex;align-items:center;gap:8px;flex-shrink:0">
+      <span style="font-size:18px;font-weight:700;color:var(--a1);font-family:var(--fu)">🏆 MUNDIAL DE CLUBES 2026</span>
+      <span style="font-size:11px;color:var(--t3);font-family:var(--fu)">FIFA · Catar · 9 a 16 de dezembro de 2026</span>
+      <span class="bg buy" style="margin-left:auto">4 TIMES</span>
+    </div>
+
+    <div style="flex:1;overflow-y:auto;padding:8px 12px" id="tcontent"></div>
+  </div>
+</div>
+<div id="statusbar"></div>
+<script src="sit-db.js"></script>
+<script src="sit-indicators.js"></script>
+<script src="sit-auth.js"></script>
+<script src="sit-core.js"></script>
+<script src="sit-panels.js"></script>
+<script src="sit-news.js"></script>
+<script src="sit-vault-bridge.js"></script>
+<script src="sit-supabase.js"></script>
+<script>
+// Escopo deste painel: Mundial de Clubes 2026 e seus 4 times.
+// Calendário informado pelo projeto; conferir na fonte oficial da FIFA antes de qualquer uso.
+const MUNDIAL_TIMES = [
+  { key:'PAL', nome:'SE Palmeiras',           link:'team.html?team=PAL' },
+  { key:'TOL', nome:'Toluca',                 link:null },
+  { key:'SUN', nome:'Mamelodi Sundowns',      link:null },
+  { key:'PSG', nome:'Paris Saint-Germain',    link:'team.html?team=PSG' },
+];
+const MUNDIAL_CALENDARIO = [
+  { data:'2026-12-09', jogo:'SE Palmeiras x Toluca', local:'Doha' },
+  { data:'2026-12-12', jogo:'Semifinal (adversário: Mamelodi Sundowns, se o Palmeiras vencer o dia 9)', local:'—' },
+  { data:'2026-12-16', jogo:'Final: SE Palmeiras x Paris Saint-Germain', local:'Al Rayyan' },
+];
+
+const session = SIT.boot('MUNDIAL');
+if (session) {
+  AUTH.boot();
+  document.title = 'SIT · MUNDIAL DE CLUBES 2026';
+  SIT.setBreadcrumb([{label:'MON',href:'mon.html'},{label:'MUNDIAL'}]);
+
+  const nav = (id, page) => { const el = document.getElementById(id); if (el) el.addEventListener('click', () => { window.location.href = page; }); };
+  nav('nav-mon', 'mon.html'); nav('nav-h2h', 'h2h.html'); nav('nav-eqs', 'eqs.html');
+
+  const conteudo = document.getElementById('tcontent');
+
+  function renderTimes() {
+    return '<div class="sec">TIMES · ' + MUNDIAL_TIMES.length + '</div>' +
+      MUNDIAL_TIMES.map(t => {
+        const link = t.link
+          ? '<a data-href="' + t.link + '">ABRIR ›</a>'
+          : '<span class="mc-sem">sem dados no SIT</span>';
+        return '<div class="mc-team"><span class="mc-nome">' + t.nome + '</span>' + link + '</div>';
+      }).join('');
+  }
+
+  function renderCalendario() {
+    return '<div class="sec">CALENDÁRIO</div>' +
+      MUNDIAL_CALENDARIO.map(c =>
+        '<div class="mc-row"><span class="mc-data">' + c.data.split('-').reverse().join('/') + '</span>' +
+        '<span class="mc-jogo">' + c.jogo + '</span><span>' + c.local + '</span></div>'
+      ).join('');
+  }
+
+  // Gráficos a partir de sit_matches (placar já do ponto de vista do time: "gf-gc")
+  function graficoResultados(nome, jogos) {
+    const v = jogos.filter(j => { const [a,b] = j.score.split('-').map(Number); return a > b; }).length;
+    const e = jogos.filter(j => { const [a,b] = j.score.split('-').map(Number); return a === b; }).length;
+    const d = jogos.length - v - e;
+    const gf = jogos.reduce((s,j) => s + Number(j.score.split('-')[0]), 0);
+    const gc = jogos.reduce((s,j) => s + Number(j.score.split('-')[1]), 0);
+    const W = 360, tot = Math.max(jogos.length, 1);
+    const seg = (n, cor, x) => '<rect x="'+x+'" y="0" width="'+(n/tot*W)+'" height="14" fill="'+cor+'"/>';
+    const bar = (a, b, cor1, cor2) => { const m = Math.max(a, b, 1); return '<rect x="0" y="0" width="'+(a/m*W)+'" height="8" fill="'+cor1+'"/><rect x="0" y="12" width="'+(b/m*W)+'" height="8" fill="'+cor2+'"/>'; };
+    return '<div style="padding:6px 8px;border-bottom:1px solid var(--b0)">' +
+      '<div style="font-size:11px;color:var(--t2);font-family:var(--fu);margin-bottom:4px">'+nome+' · V '+v+' · E '+e+' · D '+d+' · GP '+gf+' · GC '+gc+'</div>' +
+      '<svg viewBox="0 0 '+W+' 14" width="100%" height="14" role="img" aria-label="Vitórias, empates e derrotas">'+
+        seg(v,'var(--g1)',0)+seg(e,'var(--a1)',v/tot*W)+seg(d,'var(--r1)',(v+e)/tot*W)+'</svg>' +
+      '<svg viewBox="0 0 '+W+' 20" width="100%" height="20" role="img" aria-label="Gols marcados e sofridos" style="margin-top:4px">'+
+        bar(gf,gc,'var(--g1)','var(--r1)')+'</svg>' +
+      '<div style="font-size:11px;color:var(--t3)">verde: gols marcados · vermelho: gols sofridos</div></div>';
+  }
+
+  async function renderResultados() {
+    const bloco = document.createElement('div');
+    bloco.innerHTML = '<div class="sec">ÚLTIMOS JOGOS (SUPABASE)</div>';
+    const graficos = document.createElement('div');
+    graficos.innerHTML = '<div class="sec">GRÁFICOS · RESULTADOS</div>';
+    for (const t of MUNDIAL_TIMES.filter(x => x.link)) {
+      const linhas = document.createElement('div');
+      try {
+        const jogos = await SB.getMatches(t.key, 5);
+        linhas.innerHTML = jogos.length
+          ? jogos.map(j => '<div class="mc-row"><span class="mc-data">' + j.match_date.split('-').reverse().join('/') +
+              '</span><span class="mc-jogo">' + t.nome + ' x ' + j.opponent + ' (' + (j.is_home ? 'casa' : 'fora') + ')</span><span>' + j.score + '</span></div>').join('')
+          : '<div class="mc-nota">' + t.nome + ': nenhum jogo gravado.</div>';
+        if (jogos.length) graficos.insertAdjacentHTML('beforeend', graficoResultados(t.nome, jogos));
+      } catch (e) {
+        console.warn('[MUNDIAL] falha ao ler sit_matches', e && e.message);
+        linhas.innerHTML = '<div class="mc-nota">' + t.nome + ': dados indisponíveis agora.</div>';
+      }
+      bloco.appendChild(linhas);
+    }
+    bloco.appendChild(graficos);
+    return bloco;
+  }
+
+  conteudo.innerHTML = renderTimes() + renderCalendario();
+  conteudo.querySelectorAll('a[data-href]').forEach(a =>
+    a.addEventListener('click', () => { window.location.href = a.dataset.href; }));
+  renderResultados().then(bloco => conteudo.appendChild(bloco));
+}
+</script>
+</body>
+</html>

@@ -10,7 +10,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>SIT · MON — Monitor Global</title>
-<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="sit-shell.css">
 <style>
 /* MON-specific grid — 4 painéis como Bloomberg */
@@ -38,16 +38,16 @@
 .wei-row{
   display:flex;align-items:center;gap:5px;
   padding:3px 0;border-bottom:1px solid var(--b0);
-  cursor:pointer;font-size:8.5px;transition:background .1s;
+  cursor:pointer;font-size:11px;transition:background .1s;
 }
 .wei-row:hover{background:rgba(0,255,65,.03)}
 .wei-flag{font-size:11px;width:18px;text-align:center;flex-shrink:0}
-.wei-name{flex:1;color:var(--t2);font-family:var(--fu);font-size:8.5px}
+.wei-name{flex:1;color:var(--t2);font-family:var(--fu);font-size:11px}
 .wei-bar-wrap{width:44px;flex-shrink:0}
 .wei-bar{height:2px;background:var(--bg0);border-radius:1px}
 .wei-fill{height:100%;border-radius:1px;transition:width .4s}
-.wei-val{width:32px;text-align:right;font-family:var(--fm);font-size:8.5px;flex-shrink:0}
-.wei-chg{width:34px;text-align:right;font-family:var(--fm);font-size:8px;flex-shrink:0}
+.wei-val{width:32px;text-align:right;font-family:var(--fm);font-size:11px;flex-shrink:0}
+.wei-chg{width:34px;text-align:right;font-family:var(--fm);font-size:11px;flex-shrink:0}
 
 /* NEWS card */
 .news-card{
@@ -57,43 +57,43 @@
 }
 .news-card:hover{background:rgba(0,255,65,.02)}
 .news-tag{
-  font-size:6.5px;font-weight:700;padding:1px 4px;
+  font-size:11px;font-weight:700;padding:1px 4px;
   font-family:var(--fu);letter-spacing:.6px;flex-shrink:0;
   border:1px solid;height:fit-content;margin-top:1px;
 }
-.news-title{font-size:9px;color:var(--t1);line-height:1.4;flex:1}
-.news-time{font-size:7px;color:var(--t5);font-family:var(--fu);flex-shrink:0;margin-top:1px}
+.news-title{font-size:11px;color:var(--t1);line-height:1.4;flex:1}
+.news-time{font-size:11px;color:var(--t5);font-family:var(--fu);flex-shrink:0;margin-top:1px}
 
 /* FX row */
 .fx-row{
   display:flex;align-items:center;gap:0;
   padding:2.5px 0;border-bottom:1px solid var(--b0);
-  font-size:9px;
+  font-size:11px;
 }
-.fx-pair{color:var(--t3);font-family:var(--fu);font-weight:700;width:62px;font-size:8.5px;letter-spacing:.3px}
-.fx-val{color:var(--t1);font-family:var(--fm);flex:1;text-align:right;font-size:9.5px}
-.fx-chg{width:42px;text-align:right;font-family:var(--fm);font-size:8px}
+.fx-pair{color:var(--t3);font-family:var(--fu);font-weight:700;width:62px;font-size:11px;letter-spacing:.3px}
+.fx-val{color:var(--t1);font-family:var(--fm);flex:1;text-align:right;font-size:11px}
+.fx-chg{width:42px;text-align:right;font-family:var(--fm);font-size:11px}
 .fx-spark{width:44px;flex-shrink:0;text-align:right}
 
 /* Team row */
 .team-row{
   display:flex;align-items:center;gap:5px;
   padding:3px 0;border-bottom:1px solid var(--b0);
-  cursor:pointer;transition:background .1s;font-size:8.5px;
+  cursor:pointer;transition:background .1s;font-size:11px;
 }
 .team-row:hover{background:rgba(0,255,65,.03)}
-.team-tk{font-family:var(--fu);font-weight:700;color:var(--a1);width:32px;font-size:8px}
+.team-tk{font-family:var(--fu);font-weight:700;color:var(--a1);width:32px;font-size:11px}
 .team-name{flex:1;color:var(--t2);font-family:var(--fu);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.team-vpi{width:34px;text-align:right;font-family:var(--fm);font-size:9px}
-.team-chg{width:34px;text-align:right;font-family:var(--fm);font-size:8px}
+.team-vpi{width:34px;text-align:right;font-family:var(--fm);font-size:11px}
+.team-chg{width:34px;text-align:right;font-family:var(--fm);font-size:11px}
 
 /* Stat items */
 .stat-item{
   padding:6px 8px;border-bottom:1px solid var(--b1);
 }
-.stat-label{font-size:7px;color:var(--t5);font-family:var(--fu);font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.stat-label{font-size:11px;color:var(--t5);font-family:var(--fu);font-weight:700;letter-spacing:1px;text-transform:uppercase}
 .stat-val{font-size:18px;font-weight:700;font-family:var(--fu);line-height:1.1;margin-top:2px}
-.stat-sub{font-size:7.5px;color:var(--t4);font-family:var(--fu);margin-top:1px}
+.stat-sub{font-size:11px;color:var(--t4);font-family:var(--fu);margin-top:1px}
 .stat-bar{height:2px;background:var(--bg0);border-radius:1px;margin-top:4px}
 .stat-bar-fill{height:100%;border-radius:1px;transition:width .6s}
 </style>
@@ -117,12 +117,12 @@
     <div class="nav-section">
       <div class="nav-sec-hd">Módulos</div>
       <div class="nav-item active" onclick="SIT.go('MON')">
-        <span class="g" style="font-size:7px">◉</span>
+        <span class="g" style="font-size:11px">◉</span>
         <span>MON · MONITOR</span>
-        <span class="nav-item-val g" style="font-size:7px">L1</span>
+        <span class="nav-item-val g" style="font-size:11px">L1</span>
       </div>
-      <div class="nav-item" onclick="SIT.go('COPA')">
-        <span style="font-size:9px">🏆</span><span>COPA 2026</span>
+      <div class="nav-item" onclick="SIT.go('MUNDIAL')">
+        <span style="font-size:11px">🏆</span><span>MUNDIAL</span>
       </div>
       <div class="nav-item" onclick="SIT.go('H2H')">
         <span class="t3">⇄</span><span>H2H · HEAD-TO-HEAD</span>
@@ -162,7 +162,7 @@
           <span class="pulse-dot"></span>
           TOP — INSIDER FEED
           <span class="phs">CARDINAL DATA PLATFORM</span>
-          <span style="margin-left:auto;font-size:7px;color:var(--g3)" id="news-count">—</span>
+          <span style="margin-left:auto;font-size:11px;color:var(--g3)" id="news-count">—</span>
         </div>
         <div class="ps" id="news-list"></div>
       </div>
@@ -245,7 +245,7 @@ if (session) {
     const col = t.chgN > 0 ? 'tup' : 'tdn';
     const rc  = t.rating === 'BUY' ? 'g' : t.rating === 'SELL' ? 'r' : 'a';
     return `<div class="nav-item" onclick="SIT.go('${k}')">
-      <span class="${rc}" style="font-size:7px">●</span>
+      <span class="${rc}" style="font-size:11px">●</span>
       <span style="flex:1">${t.tk}</span>
       <span class="nav-item-val ${col}">${t.vpi}%</span>
     </div>`;
@@ -266,7 +266,7 @@ if (session) {
   }).join('');
   // Tentar carregar notícias reais via NEWS module
   if (window.NEWS && (localStorage.getItem('sit_gnews_key') || localStorage.getItem('sit_vault_url'))) {
-    NEWS.buscarTime('futebol Copa 2026 transferência', 'BRA').then(sentimento => {
+    NEWS.buscarTime('futebol Mundial de Clubes 2026', 'BRA').then(sentimento => {
       if (sentimento.articles.length > 0) {
         const realHTML = sentimento.articles.map(a => {
           const col = a.sentiment==='positivo'?'var(--g1)':a.sentiment==='negativo'?'var(--r1)':'var(--a1)';
@@ -320,10 +320,10 @@ if (session) {
     const col = m.r==='BUY'?'var(--g1)':m.r==='SELL'?'var(--r1)':'var(--a1)';
     const team = m.tk.split('.')[0];
     return `<div class="team-row" onclick="SIT.go('${team}')">
-      <span class="bg ${rc}" style="font-size:6.5px">${m.r}</span>
+      <span class="bg ${rc}" style="font-size:11px">${m.r}</span>
       <span class="team-tk" style="width:64px;color:var(--t3)">${m.tk}</span>
       <span class="team-name">${m.d.slice(0,28)}</span>
-      <span style="color:${col};font-family:var(--fm);font-size:8px;white-space:nowrap">${m.s}</span>
+      <span style="color:${col};font-family:var(--fm);font-size:11px;white-space:nowrap">${m.s}</span>
     </div>`;
   }).join('');
 
@@ -380,11 +380,11 @@ if (session) {
   const kpis = [
     {label:'VPI MÉDIO GLOBAL', val:avgVPI+'%', sub:'13 indicadores ativos', color:'var(--g1)', pct:avgVPI},
     {label:'CLUBES MONITORADOS', val:keys.length, sub:'4 ligas · 8 países', color:'var(--c1)', pct:keys.length*8},
-    {label:'BUY CALLS', val:buys, sub:'Maestro · PROFESSIONAL+', color:'var(--g1)', pct:buys/keys.length*100},
+    {label:'BUY CALLS', val:buys, sub:'Maestro', color:'var(--g1)', pct:buys/keys.length*100},
     {label:'HOLD CALLS', val:holds, sub:'Aguardar catalisador', color:'var(--a1)', pct:holds/keys.length*100},
     {label:'SELL CALLS', val:sells, sub:'Reduzir exposição', color:'var(--r1)', pct:sells/keys.length*100},
     {label:'ATLETAS RASTREADOS', val:keys.reduce((s,k)=>s+(db[k].athletes||[]).length,0), sub:'VPI individual ativo', color:'var(--c1)', pct:75},
-    {label:'COPA 2026', val:'48', sub:'Seleções · USA/MEX/CAN', color:'var(--a1)', pct:100},
+    {label:'MUNDIAL 2026', val:'4', sub:'Times · Catar', color:'var(--a1)', pct:100},
     {label:'FX MONITORADOS', val:'6', sub:'Pares em tempo real', color:'var(--g2)', pct:60},
   ];
   document.getElementById('stats-list').innerHTML = kpis.map(k =>

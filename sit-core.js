@@ -18,18 +18,13 @@ const SIT = {
     catch(e) {}
   },
   // Verificar se está logado
+  // Site aberto (projeto científico): sem sessão, cria uma sessão pública e segue.
   checkAuth() {
     const s = this.getSession();
-    if (!s || !s.user) {
-      window.location.href = 'index.html';
-      return false;
-    }
-    return s;
-  },
-  // Nível do plano
-  getPlan() {
-    const s = this.getSession();
-    return s ? s.level : 'VIEWER';
+    if (s && s.user) return s;
+    const pub = { user: 'visitante', loginAt: Date.now(), lastTeam: 'PAL', anonymous: true };
+    this.setSession(pub);
+    return pub;
   },
 
   // ── Navegação MPA ────────────────────────────────────────
@@ -43,12 +38,12 @@ const SIT = {
     }
     // EQS
     if (raw === 'EQS') { window.location.href = 'eqs.html'; return; }
-    // COPA
-    if (['COPA','COPA2026'].includes(raw)) { window.location.href = 'copa.html'; return; }
+    // MUNDIAL DE CLUBES
+    if (['MUNDIAL','MUNDIAL2026'].includes(raw)) { window.location.href = 'mundial.html'; return; }
     // H2H
     if (raw.startsWith('H2H')) {
       const parts = raw.replace('H2H','').trim().split(/\s+/);
-      const t1 = parts[0]||'FLA', t2 = parts[1]||'RM';
+      const t1 = parts[0]||'PAL', t2 = parts[1]||'PSG';
       window.location.href = `h2h.html?t1=${t1}&t2=${t2}`; return;
     }
     // MRKT
@@ -68,12 +63,12 @@ const SIT = {
     if (raw === 'BACK') { window.history.back(); return; }
     // TECH
     if (raw === 'TECH') {
-      const key = this.getSession()?.lastTeam || 'FLA';
+      const key = this.getSession()?.lastTeam || 'PAL';
       window.location.href = `tech.html?team=${key}`; return;
     }
     // BLACKCARD / BLACK
     if (['BLACKCARD','BLACK','BC'].includes(raw)) {
-      const key = this.getSession()?.lastTeam || 'FLA';
+      const key = this.getSession()?.lastTeam || 'PAL';
       window.location.href = `blackcard.html?team=${key}`; return;
     }
 
@@ -119,7 +114,7 @@ const SIT = {
     const pages = [
       { label:'MON', href:'mon.html' },
       { label:'EQS', href:'eqs.html' },
-      { label:'COPA', href:'copa.html' },
+      { label:'MUNDIAL', href:'mundial.html' },
       { label:'H2H', href:'h2h.html' },
       { label:'MRKT', href:'mrkt.html' },
       { label:'ECO', href:'eco.html' },
@@ -134,7 +129,6 @@ const SIT = {
       <div class="menubar">
         ${menuHTML}
         <a class="mi" href="help.html">?</a>
-        <div id="mb-plan" class="mi plan">${s.level||'—'}</div>
         <div class="mi version">SIT v11 · CARDINAL</div>
       </div>
       <div class="topbar">
@@ -145,7 +139,7 @@ const SIT = {
         <div class="tb-cmd">
           <span class="sit-cursor"></span>
           <input type="text" id="cmd-input"
-                 placeholder="${activePage||'MON'} › Digite um comando — FLA &lt;GO&gt; · PEDRO/FLA &lt;GO&gt; · COPA &lt;GO&gt;"
+                 placeholder="${activePage||'MON'} › Digite um comando — PAL &lt;GO&gt; · MUNDIAL &lt;GO&gt;"
                  autocomplete="off" spellcheck="false">
           <div id="cmd-sugs" class="tb-suggestions"></div>
         </div>
@@ -166,7 +160,7 @@ const SIT = {
     const items = Object.entries(db).map(([k,t]) => {
       const col = t.chgN > 0 ? 'tup' : t.chgN < 0 ? 'tdn' : 'tv';
       const arr = t.chgN > 0 ? '▲' : t.chgN < 0 ? '▼' : '●';
-      return `<span class="ti" onclick="SIT.go('${k}')"><span class="tn">${t.tk}</span> <span class="${col}">${arr} ${t.vpi}%</span> <span class="${col}" style="font-size:8px">${t.chg}</span></span><span class="tsep">·</span>`;
+      return `<span class="ti" onclick="SIT.go('${k}')"><span class="tn">${t.tk}</span> <span class="${col}">${arr} ${t.vpi}%</span> <span class="${col}" style="font-size:11px">${t.chg}</span></span><span class="tsep">·</span>`;
     }).join('');
     const el = document.getElementById('ticker');
     if (el) el.innerHTML = items + items; // doubled for infinite scroll
@@ -204,11 +198,20 @@ const SIT = {
       const results = SIT.autocomplete(q);
       if (!results.length) { sugs.style.display = 'none'; return; }
       sugs.innerHTML = results.map(r =>
-        `<div class="tb-sug-item" onclick="inp.value='';SIT.go('${r.cmd}')">
+        `<div class="tb-sug-item" data-cmd="${r.cmd}">
           <span class="tb-sug-cmd">${r.cmd}</span>
           <span class="tb-sug-desc">${r.desc}</span>
         </div>`).join('');
       sugs.style.display = 'block';
+    });
+
+    // Clique em sugestão: delegação com data-cmd (sem onclick inline)
+    if (sugs) sugs.addEventListener('click', e => {
+      const item = e.target.closest('.tb-sug-item');
+      if (!item || !item.dataset.cmd) return;
+      inp.value = '';
+      sugs.style.display = 'none';
+      SIT.go(item.dataset.cmd);
     });
 
     document.addEventListener('click', e => {
@@ -235,7 +238,7 @@ const SIT = {
     // Funções
     const fns = [
       {cmd:'MON',desc:'Monitor Global'},{cmd:'EQS',desc:'Screener'},
-      {cmd:'COPA',desc:'Copa do Mundo 2026'},{cmd:'H2H',desc:'Head to Head'},
+      {cmd:'MUNDIAL',desc:'Mundial de Clubes 2026'},{cmd:'H2H',desc:'Head to Head'},
       {cmd:'MRKT',desc:'Mercado'},{cmd:'ECO',desc:'Macroeconomia'},
       {cmd:'FX',desc:'Câmbio ao vivo'},{cmd:'FAVE',desc:'Favoritos'},
       {cmd:'ALERT',desc:'Alertas'},{cmd:'HELP',desc:'Manual'},
@@ -313,10 +316,9 @@ const SIT = {
       <div class="status-bar">
         <div class="sb-item">SIT v11 <b style="color:var(--g1)">◉</b></div>
         <div class="sb-item" id="sb-datasource">
-          <span style="color:var(--a1);font-size:7px">○ CARREGANDO...</span>
+          <span style="color:var(--a1);font-size:11px">○ CARREGANDO...</span>
         </div>
         ${extra || ''}
-        <div class="sb-item">PLANO <b>${s.level||'—'}</b></div>
         <div class="sb-item">USUÁRIO <b>${(s.user||'—').split('@')[0]}</b></div>
         <div class="sb-clock" id="sb-clk">--:--:--</div>
       </div>`;
@@ -327,7 +329,6 @@ const SIT = {
 document.addEventListener('keydown', e => {
   if (e.key === 'F1') { e.preventDefault(); SIT.go('MON'); return; }
   if (e.key === 'F2') { e.preventDefault(); SIT.go('HELP'); return; }
-  if (e.key === 'Escape') { document.getElementById('sit-upgrade-modal')?.remove(); return; }
   if (e.altKey) {
     if (!window.PANELS) return;
     const map = { n:'news', f:'fx', t:'teams', a:'alerts', w:'wei', k:'ticker' };

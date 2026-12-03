@@ -37,7 +37,7 @@ const SB = {
     } catch(e) { console.warn(`[SB] rpc/${fn}: ${e.message}`); return null; }
   },
 
-  async getTeam(key)           { return (await this.get('sit_teams', `key=eq.${key}&select=*`))?.[0] || null; },
+  async getTeam(key)           { return (await this.get('sit_teams', `team_key=eq.${key}&select=*`))?.[0] || null; },
   async getAthletes(teamKey)   { return await this.get('sit_athletes', `team_key=eq.${teamKey}&order=vpi.desc&select=*`) || []; },
   async getMatches(teamKey, n=10) { return await this.get('sit_matches', `team_key=eq.${teamKey}&order=match_date.desc&limit=${n}`) || []; },
   async getRanking(liga, n=100){ let q=`order=vpi.desc&limit=${n}`; if(liga) q+=`&liga_id=eq.${liga}`; return await this.get('sit_ranking_vpi', q) || []; },
@@ -45,7 +45,6 @@ const SB = {
   async search(q)              { return await this.rpc('sit_search', {q}) || []; },
   async getFX()                { return await this.get('sit_fx', 'order=pair') || []; },
   async getNews(tk, n=20)      { let q=`order=published_at.desc&limit=${n}`; if(tk) q+=`&team_key=eq.${tk}`; return await this.get('sit_news', q) || []; },
-  async getCopa()              { return await this.get('sit_copa_nations', 'order=vpi.desc') || []; },
   async getMaestro(tk)         { let q='active=eq.true&order=call_date.desc&limit=20'; if(tk) q+=`&team_key=eq.${tk}`; return await this.get('sit_maestro', q) || []; },
   async getLastLog()           { return (await this.get('sit_logs', 'order=collected_at.desc&limit=1'))?.[0] || null; },
 };
@@ -68,7 +67,7 @@ const LOADER = {
 
   async _fromSupabase() {
     try {
-      const [ranking, fx, log] = await Promise.all([SB.getRanking(null,100), SB.getFX(), SB.getLastLog()]);
+      const [ranking, fx, log] = await Promise.all([SB.getRanking(null,200), SB.getFX(), SB.getLastLog()]);
       if (!ranking?.length) return false;
       this._log = log; this.source = 'supabase';
       this._mergeRanking(ranking);
@@ -96,7 +95,8 @@ const LOADER = {
     if (!window.SIT_DB) return;
     const db = window.SIT_DB.DB;
     ranking.forEach(t => {
-      const k = t.key; if (!k) return;
+      const k = t.key || t.team_key;
+      if (!k || !window.SIT_DB.SCOPE.times.includes(k)) return; // só o escopo atual
       if (db[k]) {
         // Atualizar campos reais no time existente
         ['vpi','pbi','rsi'].forEach(f => { if (t[f] != null) db[k][f] = parseFloat(t[f]); });
@@ -184,7 +184,7 @@ const LOADER = {
   getStatusBadge() {
     const src = { supabase:'<span style="color:var(--g1)">● LIVE</span>', json:'<span style="color:var(--g2)">● JSON</span>', mock:'<span style="color:var(--a1)">○ MOCK</span>' }[this.source] || '';
     const upd = this._log?.collected_at ? new Date(this._log.collected_at).toLocaleString('pt-BR') : '';
-    return `<span style="font-size:7px;font-family:var(--fu)">${src}${upd?' · '+upd:''}</span>`;
+    return `<span style="font-size:11px;font-family:var(--fu)">${src}${upd?' · '+upd:''}</span>`;
   },
 };
 
