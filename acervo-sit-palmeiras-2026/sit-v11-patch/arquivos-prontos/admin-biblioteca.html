@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>SIT Library Admin</title>
+<script src="biblioteca-core.js"></script>
+<style>
+  :root { --bg:#0b0d0c; --fg:#e8e6d9; --dim:#8a8f88; --acc:#f2b84b; --ok:#7fd18b; --err:#ff7b6b; --line:#2a2e2b; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.4 ui-monospace,Menlo,Consolas,monospace; }
+  header { padding:14px 16px; border-bottom:1px solid var(--line); display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  h1 { font-size:15px; margin:0; color:var(--acc); letter-spacing:.04em; }
+  main { padding:16px; }
+  input, select, button { background:#141715; color:var(--fg); border:1px solid var(--line); padding:7px 9px; font:inherit; border-radius:3px; }
+  button { cursor:pointer; } button:disabled { opacity:.4; cursor:default; }
+  button.primary { border-color:var(--acc); color:var(--acc); }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center; }
+  .msg { color:var(--dim); margin:8px 0; min-height:1em; }
+  .msg.err { color:var(--err); } .msg.ok { color:var(--ok); }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--dim); font-weight:normal; }
+  .muted { color:var(--dim); } .dup { color:var(--dim); font-style:italic; }
+  #login { max-width:340px; margin:60px auto; display:grid; gap:8px; }
+  .hidden { display:none !important; }
+  @media (max-width:720px){ th:nth-child(4), td:nth-child(4){ display:none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>SIT LIBRARY ADMIN</h1>
+  <span class="muted" id="who"></span>
+  <span style="flex:1"></span>
+  <button id="logout" class="hidden">Sair</button>
+</header>
+
+<section id="login" class="hidden">
+  <input id="sbUrl" placeholder="URL do projeto Supabase" autocomplete="off">
+  <input id="sbKey" placeholder="Chave pública (anon)" autocomplete="off">
+  <input id="email" type="email" placeholder="e-mail" autocomplete="username">
+  <input id="pass" type="password" placeholder="senha" autocomplete="current-password">
+  <button id="loginBtn" class="primary">Entrar</button>
+  <div class="msg" id="loginMsg"></div>
+</section>
+
+<main id="app" class="hidden">
+  <div class="bar">
+    <input id="q" placeholder="buscar título, autor ou ID" size="32">
+    <select id="fStatus"><option value="">todos os estados</option></select>
+    <select id="fDisc"><option value="">todas as disciplinas</option></select>
+    <button id="reload">Atualizar</button>
+    <button id="exportCsv">Exportar CSV</button>
+  </div>
+  <div class="msg" id="msg"></div>
+  <table>
+    <thead><tr><th>ID</th><th>Título</th><th>Autor(es)</th><th>Disciplina</th><th>Situação</th><th>Ação</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p class="muted">Um estado por vez, sem voltar. Duplicatas não recebem estado próprio. Cada mudança fica registrada no histórico do banco.</p>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  const B = window.BIB;
+  const $ = id => document.getElementById(id);
+  const KEY_CFG = 'sit_lib_cfg';        // URL e chave pública: só este navegador
+  const state = { url: '', key: '', token: null, email: '', items: [] };
+
+  function say(el, text, kind) {
+    try { el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); } catch (e) { /* DOM indisponível */ }
+  }
+
+  function loadCfg() {
+    try {
+      const raw = localStorage.getItem(KEY_CFG);
+      if (!raw) return null;
+      const c = JSON.parse(raw);
+      return c && c.url && c.key ? c : null;
+    } catch (e) { return null; }
+  }
+  function saveCfg(c) { try { localStorage.setItem(KEY_CFG, JSON.stringify(c)); } catch (e) { /* sem armazenamento */ } }
+
+  async function api(path, opts) {
+    const o = opts || {};
+    const headers = { apikey: state.key, 'Content-Type': 'application/json', ...(o.headers || {}) };
+    if (state.token) headers.Authorization = 'Bearer ' + state.token;
+    const r = await fetch(state.url + path, { ...o, headers });
+    const text = await r.text();
+    let body = null; try { body = text ? JSON.parse(text) : null; } catch (e) { body = text; }
+    if (!r.ok) throw new Error((body && (body.message || body.msg || body.error_description)) || ('HTTP ' + r.status));
+    return body;
+  }
+
+  function showApp(on) {
+    $('login').classList.toggle('hidden', on);
+    $('app').classList.toggle('hidden', !on);
+    $('logout').classList.toggle('hidden', !on);
+    $('who').textContent = on ? state.email : '';
+  }
+
+  async function login() {
+    const url = $('sbUrl').value.trim().replace(/\/$/, '');
+    const key = $('sbKey').value.trim();
+    const email = $('email').value.trim();
+    const pass = $('pass').value;
+    if (!url || !key || !email || !pass) return say($('loginMsg'), 'preencha todos os campos', 'err');
+    state.url = url; state.key = key;
+    try {
+      const r = await api('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password: pass }) });
+      state.token = r.access_token; state.email = email;
+      const role = (r.user && r.user.app_metadata && r.user.app_metadata.role) || '';
+      if (role !== 'admin') { state.token = null; return say($('loginMsg'), 'este usuário não é administrador', 'err'); }
+      saveCfg({ url, key });
+      $('pass').value = '';
+      showApp(true);
+      await reload();
+    } catch (e) { say($('loginMsg'), 'falha no login: ' + e.message, 'err'); }
+  }
+
+  function filtered() {
+    const q = B.normalizeText($('q').value);
+    const st = $('fStatus').value, dc = $('fDisc').value;
+    return state.items.filter(it =>
+      (!st || it.acquisition_status === st) &&
+      (!dc || it.discipline === dc) &&
+      (!q || B.normalizeText([it.source_id, it.title, it.authors].join(' ')).includes(q)));
+  }
+
+  function render() {
+    const list = filtered();
+    const tb = $('rows');
+    tb.textContent = '';
+    for (const it of list) {
+      const tr = document.createElement('tr');
+      const nxt = B.nextStatus(it.acquisition_status);
+      const cells = [it.source_id, it.title, it.authors, it.discipline || '', it.acquisition_status, ''];
+      cells.forEach((txt, i) => {
+        const td = document.createElement('td');
+        if (i === 5) {
+          if (it.duplicate_of) { td.className = 'dup'; td.textContent = 'duplicata de ' + it.duplicate_of; }
+          else if (nxt.ok) {
+            const b = document.createElement('button');
+            b.textContent = '→ ' + nxt.value;
+            b.dataset.id = it.source_id; b.dataset.to = nxt.value; b.dataset.from = it.acquisition_status;
+            td.appendChild(b);
+          } else { td.className = 'muted'; td.textContent = 'concluído'; }
+        } else {
+          td.textContent = txt || '';
+        }
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    }
+    say($('msg'), `${list.length} de ${state.items.length} registros`);
+  }
+
+  async function reload() {
+    try {
+      const rows = await api('/rest/v1/sit_library_items?select=*&order=source_id.asc', { method: 'GET' });
+      state.items = Array.isArray(rows) ? rows : [];
+      const sts = $('fStatus'), dcs = $('fDisc');
+      const keepS = sts.value, keepD = dcs.value;
+      sts.length = 1; dcs.length = 1;
+      B.STATUS.forEach(s => sts.add(new Option(s, s)));
+      [...new Set(state.items.map(i => i.discipline).filter(Boolean))].sort().forEach(d => dcs.add(new Option(d, d)));
+      sts.value = keepS; dcs.value = keepD;
+      render();
+    } catch (e) { say($('msg'), 'não foi possível carregar: ' + e.message, 'err'); }
+  }
+
+  async function advance(id, from, to) {
+    const check = B.canTransition(from, to);
+    if (!check) return say($('msg'), 'transição não permitida: ' + from + ' → ' + to, 'err');
+    try {
+      await api('/rest/v1/sit_library_items?source_id=eq.' + encodeURIComponent(id), {
+        method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ acquisition_status: to }),
+      });
+      say($('msg'), id + ': ' + from + ' → ' + to, 'ok');
+      await reload();
+    } catch (e) { say($('msg'), 'não foi possível atualizar ' + id + ': ' + e.message, 'err'); }
+  }
+
+  function exportCsv() {
+    try {
+      const cols = ['source_id','title','authors','year','discipline','document_type','acquisition_status','duplicate_of','pending_note','file_location','reading_status'];
+      const csv = B.toCSV(filtered(), cols);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
+      a.download = 'biblioteca-sit.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+    } catch (e) { say($('msg'), 'falha ao exportar: ' + e.message, 'err'); }
+  }
+
+  function bind() {
+    $('loginBtn').addEventListener('click', login);
+    $('logout').addEventListener('click', () => { state.token = null; state.items = []; showApp(false); });
+    $('reload').addEventListener('click', reload);
+    $('exportCsv').addEventListener('click', exportCsv);
+    ['q', 'fStatus', 'fDisc'].forEach(id => $(id).addEventListener('input', render));
+    $('rows').addEventListener('click', ev => {
+      const b = ev.target.closest('button[data-id]');
+      if (b) advance(b.dataset.id, b.dataset.from, b.dataset.to);
+    });
+  }
+
+  function init() {
+    bind();
+    if (!window.BIB) { say($('loginMsg'), 'biblioteca-core.js não carregou', 'err'); showApp(false); $('login').classList.remove('hidden'); return; }
+    const c = loadCfg();
+    if (c) { $('sbUrl').value = c.url; $('sbKey').value = c.key; }
+    $('login').classList.remove('hidden');
+  }
+  try { init(); } catch (e) { /* a página continua sem quebrar */ }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+Fonte: leconciergedubrasil-tech/sit-v11 (branch main)
+Commit: 559db05457cf517806bc093a2096fa7b410e480b
+Data do commit: 2026-12-02
+Arquivo: sit-indicators.js (892 linhas)
+Fórmulas v0.2. Parâmetros marcados PROVISÓRIO no próprio arquivo.

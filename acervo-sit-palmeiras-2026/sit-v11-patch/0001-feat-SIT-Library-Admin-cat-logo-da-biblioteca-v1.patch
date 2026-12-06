@@ -1,0 +1,902 @@
+From d1804c336116bd7908fb04333ad3db2d69308996 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 22:57:07 -0300
+Subject: [PATCH] =?UTF-8?q?feat:=20SIT=20Library=20Admin=20=E2=80=94=20cat?=
+ =?UTF-8?q?=C3=A1logo=20da=20biblioteca=20(v1)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- biblioteca-core.js: máquina de estados, validação, duplicatas, CSV
+- supabase/migrations: tabelas sit_library_items e sit_library_events,
+  trigger que impede pular etapas e registra histórico, RLS restrita a admin
+- supabase/seed: 60 registros gerados por scripts/gerar-seed-biblioteca.js
+- admin-biblioteca.html: login, lista, filtro, avanço de estado, export CSV
+- testes: unitários (13) e E2E no navegador com Supabase simulado
+
+Migração não aplicada: sem acesso ao projeto Supabase nesta sessão.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01NmgLFGijrKHBxkXvML6i6i
+---
+ admin-biblioteca.html                       | 219 ++++++++++++++++++++
+ biblioteca-core.js                          | 135 ++++++++++++
+ scripts/gerar-seed-biblioteca.js            |  45 ++++
+ scripts/verify.sh                           |   1 +
+ supabase/migrations/20261202_biblioteca.sql |  95 +++++++++
+ supabase/seed/catalogo-sit-60.csv           |  61 ++++++
+ supabase/seed/catalogo-sit-60.sql           |  63 ++++++
+ tests/biblioteca-core.test.js               | 101 +++++++++
+ tests/e2e/biblioteca-admin.test.js          |  80 +++++++
+ 9 files changed, 800 insertions(+)
+ create mode 100644 admin-biblioteca.html
+ create mode 100644 biblioteca-core.js
+ create mode 100644 scripts/gerar-seed-biblioteca.js
+ create mode 100644 supabase/migrations/20261202_biblioteca.sql
+ create mode 100644 supabase/seed/catalogo-sit-60.csv
+ create mode 100644 supabase/seed/catalogo-sit-60.sql
+ create mode 100644 tests/biblioteca-core.test.js
+ create mode 100644 tests/e2e/biblioteca-admin.test.js
+
+diff --git a/admin-biblioteca.html b/admin-biblioteca.html
+new file mode 100644
+index 0000000..d204038
+--- /dev/null
++++ b/admin-biblioteca.html
+@@ -0,0 +1,219 @@
++<!doctype html>
++<html lang="pt-BR">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width,initial-scale=1">
++<meta name="robots" content="noindex,nofollow">
++<title>SIT Library Admin</title>
++<script src="biblioteca-core.js"></script>
++<style>
++  :root { --bg:#0b0d0c; --fg:#e8e6d9; --dim:#8a8f88; --acc:#f2b84b; --ok:#7fd18b; --err:#ff7b6b; --line:#2a2e2b; }
++  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.4 ui-monospace,Menlo,Consolas,monospace; }
++  header { padding:14px 16px; border-bottom:1px solid var(--line); display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
++  h1 { font-size:15px; margin:0; color:var(--acc); letter-spacing:.04em; }
++  main { padding:16px; }
++  input, select, button { background:#141715; color:var(--fg); border:1px solid var(--line); padding:7px 9px; font:inherit; border-radius:3px; }
++  button { cursor:pointer; } button:disabled { opacity:.4; cursor:default; }
++  button.primary { border-color:var(--acc); color:var(--acc); }
++  .bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center; }
++  .msg { color:var(--dim); margin:8px 0; min-height:1em; }
++  .msg.err { color:var(--err); } .msg.ok { color:var(--ok); }
++  table { width:100%; border-collapse:collapse; }
++  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
++  th { color:var(--dim); font-weight:normal; }
++  .muted { color:var(--dim); } .dup { color:var(--dim); font-style:italic; }
++  #login { max-width:340px; margin:60px auto; display:grid; gap:8px; }
++  .hidden { display:none !important; }
++  @media (max-width:720px){ th:nth-child(4), td:nth-child(4){ display:none; } }
++</style>
++</head>
++<body>
++<header>
++  <h1>SIT LIBRARY ADMIN</h1>
++  <span class="muted" id="who"></span>
++  <span style="flex:1"></span>
++  <button id="logout" class="hidden">Sair</button>
++</header>
++
++<section id="login" class="hidden">
++  <input id="sbUrl" placeholder="URL do projeto Supabase" autocomplete="off">
++  <input id="sbKey" placeholder="Chave pública (anon)" autocomplete="off">
++  <input id="email" type="email" placeholder="e-mail" autocomplete="username">
++  <input id="pass" type="password" placeholder="senha" autocomplete="current-password">
++  <button id="loginBtn" class="primary">Entrar</button>
++  <div class="msg" id="loginMsg"></div>
++</section>
++
++<main id="app" class="hidden">
++  <div class="bar">
++    <input id="q" placeholder="buscar título, autor ou ID" size="32">
++    <select id="fStatus"><option value="">todos os estados</option></select>
++    <select id="fDisc"><option value="">todas as disciplinas</option></select>
++    <button id="reload">Atualizar</button>
++    <button id="exportCsv">Exportar CSV</button>
++  </div>
++  <div class="msg" id="msg"></div>
++  <table>
++    <thead><tr><th>ID</th><th>Título</th><th>Autor(es)</th><th>Disciplina</th><th>Situação</th><th>Ação</th></tr></thead>
++    <tbody id="rows"></tbody>
++  </table>
++  <p class="muted">Um estado por vez, sem voltar. Duplicatas não recebem estado próprio. Cada mudança fica registrada no histórico do banco.</p>
++</main>
++
++<script>
++(function () {
++  'use strict';
++  const B = window.BIB;
++  const $ = id => document.getElementById(id);
++  const KEY_CFG = 'sit_lib_cfg';        // URL e chave pública: só este navegador
++  const state = { url: '', key: '', token: null, email: '', items: [] };
++
++  function say(el, text, kind) {
++    try { el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); } catch (e) { /* DOM indisponível */ }
++  }
++
++  function loadCfg() {
++    try {
++      const raw = localStorage.getItem(KEY_CFG);
++      if (!raw) return null;
++      const c = JSON.parse(raw);
++      return c && c.url && c.key ? c : null;
++    } catch (e) { return null; }
++  }
++  function saveCfg(c) { try { localStorage.setItem(KEY_CFG, JSON.stringify(c)); } catch (e) { /* sem armazenamento */ } }
++
++  async function api(path, opts) {
++    const o = opts || {};
++    const headers = { apikey: state.key, 'Content-Type': 'application/json', ...(o.headers || {}) };
++    if (state.token) headers.Authorization = 'Bearer ' + state.token;
++    const r = await fetch(state.url + path, { ...o, headers });
++    const text = await r.text();
++    let body = null; try { body = text ? JSON.parse(text) : null; } catch (e) { body = text; }
++    if (!r.ok) throw new Error((body && (body.message || body.msg || body.error_description)) || ('HTTP ' + r.status));
++    return body;
++  }
++
++  function showApp(on) {
++    $('login').classList.toggle('hidden', on);
++    $('app').classList.toggle('hidden', !on);
++    $('logout').classList.toggle('hidden', !on);
++    $('who').textContent = on ? state.email : '';
++  }
++
++  async function login() {
++    const url = $('sbUrl').value.trim().replace(/\/$/, '');
++    const key = $('sbKey').value.trim();
++    const email = $('email').value.trim();
++    const pass = $('pass').value;
++    if (!url || !key || !email || !pass) return say($('loginMsg'), 'preencha todos os campos', 'err');
++    state.url = url; state.key = key;
++    try {
++      const r = await api('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password: pass }) });
++      state.token = r.access_token; state.email = email;
++      const role = (r.user && r.user.app_metadata && r.user.app_metadata.role) || '';
++      if (role !== 'admin') { state.token = null; return say($('loginMsg'), 'este usuário não é administrador', 'err'); }
++      saveCfg({ url, key });
++      $('pass').value = '';
++      showApp(true);
++      await reload();
++    } catch (e) { say($('loginMsg'), 'falha no login: ' + e.message, 'err'); }
++  }
++
++  function filtered() {
++    const q = B.normalizeText($('q').value);
++    const st = $('fStatus').value, dc = $('fDisc').value;
++    return state.items.filter(it =>
++      (!st || it.acquisition_status === st) &&
++      (!dc || it.discipline === dc) &&
++      (!q || B.normalizeText([it.source_id, it.title, it.authors].join(' ')).includes(q)));
++  }
++
++  function render() {
++    const list = filtered();
++    const tb = $('rows');
++    tb.textContent = '';
++    for (const it of list) {
++      const tr = document.createElement('tr');
++      const nxt = B.nextStatus(it.acquisition_status);
++      const cells = [it.source_id, it.title, it.authors, it.discipline || '', it.acquisition_status, ''];
++      cells.forEach((txt, i) => {
++        const td = document.createElement('td');
++        if (i === 5) {
++          if (it.duplicate_of) { td.className = 'dup'; td.textContent = 'duplicata de ' + it.duplicate_of; }
++          else if (nxt.ok) {
++            const b = document.createElement('button');
++            b.textContent = '→ ' + nxt.value;
++            b.dataset.id = it.source_id; b.dataset.to = nxt.value; b.dataset.from = it.acquisition_status;
++            td.appendChild(b);
++          } else { td.className = 'muted'; td.textContent = 'concluído'; }
++        } else {
++          td.textContent = txt || '';
++        }
++        tr.appendChild(td);
++      });
++      tb.appendChild(tr);
++    }
++    say($('msg'), `${list.length} de ${state.items.length} registros`);
++  }
++
++  async function reload() {
++    try {
++      const rows = await api('/rest/v1/sit_library_items?select=*&order=source_id.asc', { method: 'GET' });
++      state.items = Array.isArray(rows) ? rows : [];
++      const sts = $('fStatus'), dcs = $('fDisc');
++      const keepS = sts.value, keepD = dcs.value;
++      sts.length = 1; dcs.length = 1;
++      B.STATUS.forEach(s => sts.add(new Option(s, s)));
++      [...new Set(state.items.map(i => i.discipline).filter(Boolean))].sort().forEach(d => dcs.add(new Option(d, d)));
++      sts.value = keepS; dcs.value = keepD;
++      render();
++    } catch (e) { say($('msg'), 'não foi possível carregar: ' + e.message, 'err'); }
++  }
++
++  async function advance(id, from, to) {
++    const check = B.canTransition(from, to);
++    if (!check) return say($('msg'), 'transição não permitida: ' + from + ' → ' + to, 'err');
++    try {
++      await api('/rest/v1/sit_library_items?source_id=eq.' + encodeURIComponent(id), {
++        method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ acquisition_status: to }),
++      });
++      say($('msg'), id + ': ' + from + ' → ' + to, 'ok');
++      await reload();
++    } catch (e) { say($('msg'), 'não foi possível atualizar ' + id + ': ' + e.message, 'err'); }
++  }
++
++  function exportCsv() {
++    try {
++      const cols = ['source_id','title','authors','year','discipline','document_type','acquisition_status','duplicate_of','pending_note','file_location','reading_status'];
++      const csv = B.toCSV(filtered(), cols);
++      const a = document.createElement('a');
++      a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
++      a.download = 'biblioteca-sit.csv';
++      document.body.appendChild(a); a.click(); a.remove();
++    } catch (e) { say($('msg'), 'falha ao exportar: ' + e.message, 'err'); }
++  }
++
++  function bind() {
++    $('loginBtn').addEventListener('click', login);
++    $('logout').addEventListener('click', () => { state.token = null; state.items = []; showApp(false); });
++    $('reload').addEventListener('click', reload);
++    $('exportCsv').addEventListener('click', exportCsv);
++    ['q', 'fStatus', 'fDisc'].forEach(id => $(id).addEventListener('input', render));
++    $('rows').addEventListener('click', ev => {
++      const b = ev.target.closest('button[data-id]');
++      if (b) advance(b.dataset.id, b.dataset.from, b.dataset.to);
++    });
++  }
++
++  function init() {
++    bind();
++    if (!window.BIB) { say($('loginMsg'), 'biblioteca-core.js não carregou', 'err'); showApp(false); $('login').classList.remove('hidden'); return; }
++    const c = loadCfg();
++    if (c) { $('sbUrl').value = c.url; $('sbKey').value = c.key; }
++    $('login').classList.remove('hidden');
++  }
++  try { init(); } catch (e) { /* a página continua sem quebrar */ }
++})();
++</script>
++</body>
++</html>
+diff --git a/biblioteca-core.js b/biblioteca-core.js
+new file mode 100644
+index 0000000..3cbf7ce
+--- /dev/null
++++ b/biblioteca-core.js
+@@ -0,0 +1,135 @@
++// biblioteca-core.js — lógica pura do SIT Library Admin (sem DOM, sem rede).
++// Regras vêm da especificação em biblioteca/especificacao-sit-library-admin.md.
++'use strict';
++
++const STATUS = Object.freeze([
++  'A localizar',
++  'Localizado',
++  'A adquirir',
++  'Recebido',
++  'Catalogado',
++  'Em leitura',
++  'Estudado',
++]);
++
++const DOC_TYPES = Object.freeze(['livro', 'artigo', 'protocolo', 'tese', 'código']);
++const PRIORITIES = Object.freeze(['máxima', 'alta', 'média', 'baixa']);
++const READING = Object.freeze(['Não iniciado', 'Parcial', 'Integral']);
++const METHOD = Object.freeze(['Não avaliado', 'Em avaliação', 'Avaliado']);
++const EVIDENCE = Object.freeze(['A', 'B', 'C', 'D', '']);
++
++const ID_RE = /^SIT-L\d{3}$/;
++
++// Transição só avança uma etapa por vez. Voltar exige ação explícita fora daqui.
++function nextStatus(current) {
++  const i = STATUS.indexOf(current);
++  if (i < 0) return { ok: false, error: `estado desconhecido: ${current}` };
++  if (i === STATUS.length - 1) return { ok: false, error: 'já está no último estado' };
++  return { ok: true, value: STATUS[i + 1] };
++}
++
++function canTransition(from, to) {
++  const a = STATUS.indexOf(from), b = STATUS.indexOf(to);
++  return a >= 0 && b === a + 1;
++}
++
++// Valida um registro antes de gravar. Devolve lista de erros (vazia = válido).
++function validateItem(item) {
++  const errs = [];
++  if (!item || typeof item !== 'object') return ['registro ausente'];
++  if (!ID_RE.test(item.source_id || '')) errs.push('source_id deve seguir SIT-Lnnn');
++  if (!String(item.title || '').trim()) errs.push('título obrigatório');
++  if (!String(item.authors || '').trim()) errs.push('autor obrigatório');
++  if (item.year !== undefined && item.year !== null && item.year !== '') {
++    const y = Number(item.year);
++    if (!Number.isInteger(y) || y < 1400 || y > 2100) errs.push('ano inválido');
++  }
++  if (item.document_type && !DOC_TYPES.includes(item.document_type)) errs.push('tipo de documento inválido');
++  if (item.priority && !PRIORITIES.includes(item.priority)) errs.push('prioridade inválida');
++  if (item.acquisition_status && !STATUS.includes(item.acquisition_status) && !/^(Mesmo registro|Pendente|Artigo)/.test(item.acquisition_status)) {
++    errs.push('situação de aquisição inválida');
++  }
++  if (item.reading_status && !READING.includes(item.reading_status)) errs.push('status de leitura inválido');
++  if (item.methodology_status && !METHOD.includes(item.methodology_status)) errs.push('status metodológico inválido');
++  if (item.evidence_grade !== undefined && !EVIDENCE.includes(item.evidence_grade)) errs.push('grau de evidência inválido');
++  if (item.isbn_doi && !/^(\d{10}|\d{13}|97[89]\d{10}|10\.\d{4,9}\/\S+)$/.test(String(item.isbn_doi).replace(/[-\s]/g, ''))) {
++    errs.push('ISBN ou DOI com formato inválido');
++  }
++  return errs;
++}
++
++// Chave para detectar duplicata: título normalizado + sobrenome do primeiro autor.
++function normalizeText(s) {
++  return String(s || '')
++    .normalize('NFD').replace(/[̀-ͯ]/g, '')
++    .toLowerCase()
++    .replace(/[^a-z0-9 ]+/g, ' ')
++    .replace(/\s+/g, ' ')
++    .trim();
++}
++
++function dedupeKey(item) {
++  const first = String(item.authors || '').split(/,| e | and |;/i)[0].trim();
++  const surname = normalizeText(first).split(' ').filter(Boolean).pop() || '';
++  return `${normalizeText(item.title)}|${surname}`;
++}
++
++// Agrupa registros que parecem a mesma obra. Ignora o próprio registro canônico.
++function findDuplicates(items) {
++  const groups = new Map();
++  for (const it of items) {
++    const k = dedupeKey(it);
++    if (!groups.has(k)) groups.set(k, []);
++    groups.get(k).push(it.source_id);
++  }
++  return [...groups.values()].filter(g => g.length > 1);
++}
++
++// Escapa um campo para CSV (RFC 4180).
++function csvField(v) {
++  const s = v === undefined || v === null ? '' : String(v);
++  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
++}
++
++function toCSV(items, columns) {
++  const cols = columns || Object.keys(items[0] || {});
++  const lines = [cols.join(',')];
++  for (const it of items) lines.push(cols.map(c => csvField(it[c])).join(','));
++  return lines.join('\n') + '\n';
++}
++
++// Monta a linha de evento de auditoria para uma mudança de estado.
++function buildEvent(sourceId, from, to, actor, nowIso) {
++  return {
++    source_id: sourceId,
++    event: 'status',
++    from_value: from,
++    to_value: to,
++    actor: actor || 'desconhecido',
++    created_at: nowIso,
++  };
++}
++
++// Lê CSV (RFC 4180) e devolve array de objetos, usando a primeira linha como cabeçalho.
++function parseCSV(text) {
++  const rows = []; let row = []; let field = ''; let q = false;
++  for (let i = 0; i < text.length; i++) {
++    const c = text[i];
++    if (q) {
++      if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
++      else if (c === '"') q = false;
++      else field += c;
++    } else if (c === '"') q = true;
++    else if (c === ',') { row.push(field); field = ''; }
++    else if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
++    else if (c !== '\r') field += c;
++  }
++  if (field || row.length) { row.push(field); rows.push(row); }
++  const [head, ...body] = rows;
++  if (!head) return [];
++  return body.map(r => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ''])));
++}
++
++const API = { parseCSV, STATUS, DOC_TYPES, PRIORITIES, nextStatus, canTransition, validateItem, normalizeText, dedupeKey, findDuplicates, csvField, toCSV, buildEvent };
++if (typeof module !== 'undefined' && module.exports) module.exports = API;
++if (typeof window !== 'undefined') window.BIB = API;
+diff --git a/scripts/gerar-seed-biblioteca.js b/scripts/gerar-seed-biblioteca.js
+new file mode 100644
+index 0000000..da22d1a
+--- /dev/null
++++ b/scripts/gerar-seed-biblioteca.js
+@@ -0,0 +1,45 @@
++// Gera supabase/seed/catalogo-sit-60.sql a partir do CSV de catálogo.
++// Uso: node scripts/gerar-seed-biblioteca.js [entrada.csv] [saida.sql]
++'use strict';
++const fs = require('node:fs');
++const path = require('node:path');
++const B = require('../biblioteca-core.js');
++
++const entrada = process.argv[2] || path.join(__dirname, '../supabase/seed/catalogo-sit-60.csv');
++const saida = process.argv[3] || path.join(__dirname, '../supabase/seed/catalogo-sit-60.sql');
++
++const COLS = ['source_id','title','authors','year','edition','isbn_doi','discipline','document_type',
++  'application','acquisition_status','duplicate_of','pending_note','file_location','repository_path',
++  'reading_status','methodology_status','evidence_grade'];
++
++const lit = v => {
++  if (v === undefined || v === null || String(v).trim() === '') return 'null';
++  return "'" + String(v).replace(/'/g, "''") + "'";
++};
++
++// O banco só aceita os estados oficiais. Duplicata, pendência e artigo entram como
++// 'A localizar'; a situação real fica em duplicate_of, pending_note e document_type.
++function statusParaBanco(v) {
++  return /^(Mesmo registro|Pendente|Artigo)/.test(String(v || '')) ? 'A localizar' : (v || 'A localizar');
++}
++
++function gerar(rows) {
++  rows = rows.map(r => ({ ...r, acquisition_status: statusParaBanco(r.acquisition_status) }));
++  const erros = rows.map(r => [r.source_id, B.validateItem({ ...r, year: r.year || '' })]).filter(([, e]) => e.length);
++  if (erros.length) throw new Error('registros inválidos: ' + JSON.stringify(erros));
++  const values = rows.map(r => '  (' + COLS.map(c => c === 'year' ? (r.year ? Number(r.year) : 'null') : lit(r[c])).join(', ') + ')');
++  return [
++    '-- Gerado por scripts/gerar-seed-biblioteca.js. Não editar à mão.',
++    `insert into public.sit_library_items (${COLS.join(', ')}) values`,
++    values.join(',\n'),
++    'on conflict (source_id) do nothing;',
++    '',
++  ].join('\n');
++}
++
++if (require.main === module) {
++  const rows = B.parseCSV(fs.readFileSync(entrada, 'utf8'));
++  fs.writeFileSync(saida, gerar(rows), 'utf8');
++  console.log(`seed gerado: ${rows.length} registros -> ${saida}`);
++}
++module.exports = { gerar, COLS, statusParaBanco };
+diff --git a/scripts/verify.sh b/scripts/verify.sh
+index a573b9b..5754267 100755
+--- a/scripts/verify.sh
++++ b/scripts/verify.sh
+@@ -6,6 +6,7 @@ cd "$(dirname "$0")/.."
+ falhas=0
+ run() { echo "## $1"; shift; if "$@"; then echo "OK"; else echo "FALHOU"; falhas=$((falhas+1)); fi; echo; }
+ run "unitários: indicadores"  node --test tests/indicators.test.js
++run "unitários: biblioteca"    node --test tests/biblioteca-core.test.js
+ run "estáticos: sintaxe e charset" node --test tests/static.test.js
+ run "e2e: páginas no navegador" node --test tests/e2e/*.test.js
+ if [ "$falhas" -gt 0 ]; then echo "RESULTADO: $falhas etapa(s) falharam"; exit 1; fi
+diff --git a/supabase/migrations/20261202_biblioteca.sql b/supabase/migrations/20261202_biblioteca.sql
+new file mode 100644
+index 0000000..4c54f3c
+--- /dev/null
++++ b/supabase/migrations/20261202_biblioteca.sql
+@@ -0,0 +1,95 @@
++-- SIT Library Admin — tabelas, histórico e acesso restrito a administradores.
++-- Aplicar no projeto Supabase do SIT. Não executado nesta sessão (sem acesso ao banco).
++-- Regra de acesso: somente usuários autenticados com app_metadata.role = 'admin'.
++
++create table if not exists public.sit_library_items (
++  source_id          text primary key check (source_id ~ '^SIT-L[0-9]{3}$'),
++  title              text not null check (length(trim(title)) > 0),
++  authors            text not null check (length(trim(authors)) > 0),
++  year               int  check (year between 1400 and 2100),
++  edition            text,
++  isbn_doi           text,
++  discipline         text,
++  document_type      text not null default 'livro'
++                     check (document_type in ('livro','artigo','protocolo','tese','código')),
++  application        text,
++  acquisition_status text not null default 'A localizar',
++  priority           text check (priority in ('máxima','alta','média','baixa')),
++  duplicate_of       text references public.sit_library_items(source_id),
++  pending_note       text,
++  file_received      boolean not null default false,
++  file_format        text,
++  file_location      text,
++  repository_path    text,
++  sha256             text check (sha256 is null or sha256 ~ '^[0-9a-f]{64}$'),
++  reading_status     text not null default 'Não iniciado'
++                     check (reading_status in ('Não iniciado','Parcial','Integral')),
++  methodology_status text not null default 'Não avaliado'
++                     check (methodology_status in ('Não avaliado','Em avaliação','Avaliado')),
++  evidence_grade     text check (evidence_grade in ('A','B','C','D')),
++  sit_relation       text,
++  updated_at         timestamptz not null default now()
++);
++
++create table if not exists public.sit_library_events (
++  id          bigint generated always as identity primary key,
++  source_id   text not null references public.sit_library_items(source_id),
++  event       text not null,
++  from_value  text,
++  to_value    text,
++  actor       text,
++  created_at  timestamptz not null default now()
++);
++
++-- Ordem oficial dos estados de aquisição (espelha biblioteca-core.js).
++create or replace function public.sit_library_status_rank(s text)
++returns int language sql immutable as $$
++  select case s
++    when 'A localizar' then 1 when 'Localizado' then 2 when 'A adquirir' then 3
++    when 'Recebido' then 4 when 'Catalogado' then 5 when 'Em leitura' then 6
++    when 'Estudado' then 7 else null end
++$$;
++
++-- Impede pular etapas ou voltar; registra cada mudança no histórico.
++create or replace function public.sit_library_on_status()
++returns trigger language plpgsql as $$
++declare ra int; rb int;
++begin
++  if new.acquisition_status is distinct from old.acquisition_status then
++    ra := public.sit_library_status_rank(old.acquisition_status);
++    rb := public.sit_library_status_rank(new.acquisition_status);
++    if ra is null or rb is null or rb <> ra + 1 then
++      raise exception 'transição inválida: % -> %', old.acquisition_status, new.acquisition_status
++        using errcode = 'check_violation';
++    end if;
++    insert into public.sit_library_events(source_id, event, from_value, to_value, actor)
++    values (new.source_id, 'status', old.acquisition_status, new.acquisition_status,
++            coalesce(auth.jwt() ->> 'email', 'desconhecido'));
++  end if;
++  new.updated_at := now();
++  return new;
++end $$;
++
++drop trigger if exists sit_library_status_trg on public.sit_library_items;
++create trigger sit_library_status_trg
++  before update on public.sit_library_items
++  for each row execute function public.sit_library_on_status();
++
++-- Histórico é só de leitura e de inserção pelo trigger: nada de update ou delete.
++alter table public.sit_library_items  enable row level security;
++alter table public.sit_library_events enable row level security;
++
++drop policy if exists sit_library_items_admin on public.sit_library_items;
++create policy sit_library_items_admin on public.sit_library_items
++  for all to authenticated
++  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
++  with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
++
++drop policy if exists sit_library_events_read on public.sit_library_events;
++create policy sit_library_events_read on public.sit_library_events
++  for select to authenticated
++  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
++
++-- Anon não tem política alguma: sem acesso a nenhuma das duas tabelas.
++revoke all on public.sit_library_items  from anon;
++revoke all on public.sit_library_events from anon;
+diff --git a/supabase/seed/catalogo-sit-60.csv b/supabase/seed/catalogo-sit-60.csv
+new file mode 100644
+index 0000000..7dc6c8b
+--- /dev/null
++++ b/supabase/seed/catalogo-sit-60.csv
+@@ -0,0 +1,61 @@
++source_id,title,authors,year,edition,isbn_doi,discipline,document_type,application,acquisition_status,duplicate_of,pending_note,file_location,repository_path,reading_status,methodology_status,evidence_grade
++SIT-L001,Research Methods for Sports Performance Analysis,Peter O'Donoghue,2010,,,Análise de desempenho,livro,"Desenho de pesquisa, confiabilidade, análise",A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L002,Handbook of Soccer Match Analysis,"Carling, Williams e Reilly",2005,,,Análise de desempenho,livro,Análise de partidas de futebol,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L003,Performance Analysis in Game Sports: Concepts and Methods,Martin Lames,2023,,,Análise de desempenho,livro,Modelos teóricos de análise de jogos,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L004,An Introduction to Performance Analysis of Sport,"Cullinane, Davies e O'Donoghue",2024,,,Análise de desempenho,livro,Ciclo completo de análise de desempenho,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L005,Science and Soccer,Thomas Reilly e A. Mark Williams (orgs.),2003,,,Análise de desempenho,livro,Ciência aplicada ao futebol,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L006,The Essentials of Performance Analysis,Mike Hughes e Ian Franks,2008,,,Análise de desempenho,livro,Fundamentos de análise de desempenho,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L007,Soccermatics: Mathematical Adventures in the Beautiful Game,David Sumpter,2016,,,Futebol e tática,livro,Matemática aplicada ao futebol,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L008,The Numbers Game: Why Everything You Know About Football Is Wrong,Chris Anderson e David Sally,2013,,,Futebol e tática,livro,Dados e mitos do futebol,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L009,"The Mixer: The Story of Premier League Tactics, from Route One to False Nines",Michael Cox,2017,,,Futebol e tática,livro,Evolução tática do futebol inglês,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L010,Football Analytics: A Practical Guide,A identificar,,,,Futebol e tática,livro,Análise prática,Pendente de identificação,,título e autoria não identificados,,,Não iniciado,Não avaliado,
++SIT-L011,Brukner & Khan's Clinical Sports Medicine,Peter Brukner e Karim Khan (orgs.),2017,,,Medicina esportiva e lesões,livro,Medicina esportiva,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L012,Sports Injury Prevention and Rehabilitation,Referência a confirmar,,,,Medicina esportiva e lesões,livro,Prevenção e reabilitação,Pendente de identificação,,referência incompleta,,,Não iniciado,Não avaliado,
++SIT-L013,Sports Injury Prevention,Roald Bahr e Lars Engebretsen (orgs.),2009,,,Medicina esportiva e lesões,livro,Prevenção de lesões,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L014,Physiology of Sport and Exercise,"Kenney, Wilmore e Costill",2020,,,Fisiologia e preparação física,livro,Fisiologia do exercício,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L015,Periodization: Theory and Methodology of Training,Tudor Bompa e Carlo Buzzichelli,2019,,,Fisiologia e preparação física,livro,Periodização,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L016,The Science of Training: Soccer,Thomas Reilly e A. Mark Williams (orgs.),,,,Fisiologia e preparação física,livro,Treinamento no futebol,Pendente de identificação,,edição e dados editoriais,,,Não iniciado,Não avaliado,
++SIT-L017,Biomechanics of Sport and Exercise,Peter M. McGinnis,2013,,,Biomecânica,livro,Biomecânica,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L018,Qualitative Diagnosis of Human Movement,Duane Knudson,2013,,,Biomecânica,livro,Diagnóstico qualitativo do movimento,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L019,Biomechanics and Motor Control of Human Movement,David A. Winter,2009,,,Biomecânica,livro,Biomecânica e controle motor,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L020,An Introduction to Statistical Learning,"James, Witten, Hastie e Tibshirani",2021,,,Estatística e métodos científicos,livro,Aprendizado estatístico,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L021,The Elements of Statistical Learning,"Hastie, Tibshirani e Friedman",2009,,,Estatística e métodos científicos,livro,Aprendizado estatístico avançado,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L022,Applied Predictive Modeling,Max Kuhn e Kjell Johnson,2013,,,Estatística e métodos científicos,livro,Modelagem preditiva,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L023,Discovering Statistics Using R,"Andy Field, Jeremy Miles e Zoë Field",2012,,,Estatística e métodos científicos,livro,Estatística com R,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L024,Statistical Methods for Assessing Agreement Between Two Methods of Clinical Measurement,Bland e Altman,1986,,,Estatística e métodos científicos,artigo,Concordância entre métodos de medição,Artigo (fora do acervo de livros),,,,,Não iniciado,Não avaliado,
++SIT-L025,Match Analysis: How to Use Data in Professional Sport,Daniel Memmert (org.),2022,,,Dados e análise (recomendados),livro,"Vídeo, eventos e dados posicionais",A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L026,"Data Analytics in Football: Positional Data Collection, Modelling and Analysis (2ª ed.)",Daniel Memmert e Dominik Raabe,2024,,,Dados e análise (recomendados),livro,Tracking e análise espacial,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L027,Soccer Analytics: An Introduction Using R,Clive Beggs,2024,,,Dados e análise (recomendados),livro,Análise prática de dados de futebol,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L028,Return to Play in Football,"Musahl, Karlsson, Krutsch e outros (orgs.)",,,,Dados e análise (recomendados),livro,Retorno ao esporte,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L029,Epidemiology of Injuries in Sports,Canata e Jones (orgs.),2022,,,Dados e análise (recomendados),livro,Epidemiologia e prevenção,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L030,"Artificial Intelligence, Optimization, and Data Sciences in Sports","Blondin, Fister Jr. e Pardalos (orgs.)",2025,,,Dados e análise (recomendados),livro,"IA, otimização e modelagem",A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L031,Data Analytics in Professional Soccer: Performance Analysis Based on Spatiotemporal Tracking Data,Daniel Link,2018,,,"Tática, dados posicionais e análise coletiva",livro,Tracking e modelagem espaço-temporal,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L032,Football Tactics: From the Sweeper to the Double Pivot,Tobias Escher,2016,,,"Tática, dados posicionais e análise coletiva",livro,Evolução dos sistemas táticos,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L033,Inverting the Pyramid: The History of Football Tactics,Jonathan Wilson,2008,,,"Tática, dados posicionais e análise coletiva",livro,História e evolução tática,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L034,"The Mixer: The Story of Premier League Tactics, from Route One to False Nines",Michael Cox,2017,,,"Tática, dados posicionais e análise coletiva",livro,Evolução tática do futebol moderno,Mesmo registro de SIT-L009,SIT-L009,,,,Não iniciado,Não avaliado,
++SIT-L035,Football Hackers: The Science and Art of a Data Revolution,Christoph Biermann,2019,,,"Tática, dados posicionais e análise coletiva",livro,Transformação analítica do futebol,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L036,Foundations of Sport and Exercise Psychology,Robert Weinberg e Daniel Gould,2023,8ª ed.,,"Psicologia, decisão e aprendizagem motora",livro,Psicologia esportiva,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L037,"Judgement, Decision Making and Success in Sport","Michael Bar-Eli, Henning Plessner e Markus Raab",2011,,,"Psicologia, decisão e aprendizagem motora",livro,Tomada de decisão,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L038,Motor Control and Learning: A Behavioral Emphasis,"Schmidt, Lee, Winstein, Wulf e Zelaznik",2019,6ª ed.,,"Psicologia, decisão e aprendizagem motora",livro,Aprendizagem e controle motor,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L039,"Skill Acquisition in Sport: Research, Theory and Practice",A. Mark Williams e Nicola J. Hodges (orgs.),2004,,,"Psicologia, decisão e aprendizagem motora",livro,Aquisição de habilidades,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L040,The Routledge Handbook of Talent Identification and Development in Sport,"Joseph Baker, Steve Cobley e Jörg Schorer (orgs.)",2017,,,"Psicologia, decisão e aprendizagem motora",livro,Identificação e desenvolvimento de talentos,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L041,Essentials of Strength Training and Conditioning,G. Gregory Haff e N. Travis Triplett (orgs.),2025,5ª ed.,,"Força, condicionamento e preparação física",livro,Força e condicionamento,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L042,High-Performance Training for Sports,David Joyce e Daniel Lewindon (orgs.),2014,,,"Força, condicionamento e preparação física",livro,Preparação de atletas,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L043,Periodization: Theory and Methodology of Training,Tudor Bompa e Carlo Buzzichelli,2019,,,"Força, condicionamento e preparação física",livro,Periodização,Mesmo registro de SIT-L015,SIT-L015,,,,Não iniciado,Não avaliado,
++SIT-L044,Strength and Conditioning for Sports Performance,Ian Jeffreys e Jeremy Moody (orgs.),2016,,,"Força, condicionamento e preparação física",livro,Treinamento aplicado,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L045,Science and Soccer,Thomas Reilly e A. Mark Williams (orgs.),2003,,,"Força, condicionamento e preparação física",livro,Ciência aplicada ao futebol,Mesmo registro de SIT-L005,SIT-L005,,,,Não iniciado,Não avaliado,
++SIT-L046,Sport Nutrition,Asker Jeukendrup e Michael Gleeson,2025,4ª ed.,,"Nutrição, saúde e recuperação",livro,Nutrição e fisiologia,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L047,Clinical Sports Nutrition,Louise Burke e Vicki Deakin (orgs.),2015,5ª ed.,,"Nutrição, saúde e recuperação",livro,Nutrição clínica esportiva,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L048,Brukner & Khan's Clinical Sports Medicine,Peter Brukner e Karim Khan (orgs.),2017,5ª ed.,,"Nutrição, saúde e recuperação",livro,Medicina esportiva,Mesmo registro de SIT-L011,SIT-L011,,,,Não iniciado,Não avaliado,
++SIT-L049,Sports Injury Prevention,Roald Bahr e Lars Engebretsen (orgs.),2009,,,"Nutrição, saúde e recuperação",livro,Prevenção de lesões,Mesmo registro de SIT-L013,SIT-L013,,,,Não iniciado,Não avaliado,
++SIT-L050,The Science of Sleep,Referência editorial a confirmar,,,,"Nutrição, saúde e recuperação",livro,Sono e recuperação,Pendente de identificação,,obra específica ainda não escolhida,,,Não iniciado,Não avaliado,
++SIT-L051,Scientific Approaches to Goalkeeping in Football,Andy Elleray,2019,2ª ed.,,"Goleiros, scouting e desenvolvimento",livro,Análise de goleiros,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L052,The Scouting Game,Chris Robinson,2025,,,"Goleiros, scouting e desenvolvimento",livro,Scouting e observação,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L053,Science and Football: Identifying and Developing Talent,A. Mark Williams,2024,,,"Goleiros, scouting e desenvolvimento",livro,Identificação de talentos,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L054,Reimagining Talent Development in Sport,Andy Borrie e Emily Ryall,2025,,,"Goleiros, scouting e desenvolvimento",livro,Desenvolvimento esportivo,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L055,Coach Education in Football: Contemporary Issues and Global Perspectives,Thomas Leeder (org.),2024,,,"Goleiros, scouting e desenvolvimento",livro,Formação de treinadores,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L056,Machine Learning in Sports: Open Approach for Next Play Analytics,Keisuke Fujii,2025,,,"Engenharia de dados, IA e visualização",livro,IA e avaliação de jogadas,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L057,"Artificial Intelligence, Optimization, and Data Sciences in Sports","Maude J. Blondin, Iztok Fister Jr. e Panos M. Pardalos (orgs.)",2025,,,"Engenharia de dados, IA e visualização",livro,IA e otimização,Mesmo registro de SIT-L030,SIT-L030,,,,Não iniciado,Não avaliado,
++SIT-L058,Python for Data Analysis,Wes McKinney,2022,3ª ed.,,"Engenharia de dados, IA e visualização",livro,Tratamento e organização de dados,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L059,Designing Data-Intensive Applications,Martin Kleppmann,2017,,,"Engenharia de dados, IA e visualização",livro,Arquitetura de dados,A localizar,,,,,Não iniciado,Não avaliado,
++SIT-L060,Data Visualization: A Practical Introduction,Kieran Healy,2018,,,"Engenharia de dados, IA e visualização",livro,Visualização científica,A localizar,,,,,Não iniciado,Não avaliado,
+diff --git a/supabase/seed/catalogo-sit-60.sql b/supabase/seed/catalogo-sit-60.sql
+new file mode 100644
+index 0000000..d12b81c
+--- /dev/null
++++ b/supabase/seed/catalogo-sit-60.sql
+@@ -0,0 +1,63 @@
++-- Gerado por scripts/gerar-seed-biblioteca.js. Não editar à mão.
++insert into public.sit_library_items (source_id, title, authors, year, edition, isbn_doi, discipline, document_type, application, acquisition_status, duplicate_of, pending_note, file_location, repository_path, reading_status, methodology_status, evidence_grade) values
++  ('SIT-L001', 'Research Methods for Sports Performance Analysis', 'Peter O''Donoghue', 2010, null, null, 'Análise de desempenho', 'livro', 'Desenho de pesquisa, confiabilidade, análise', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L002', 'Handbook of Soccer Match Analysis', 'Carling, Williams e Reilly', 2005, null, null, 'Análise de desempenho', 'livro', 'Análise de partidas de futebol', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L003', 'Performance Analysis in Game Sports: Concepts and Methods', 'Martin Lames', 2023, null, null, 'Análise de desempenho', 'livro', 'Modelos teóricos de análise de jogos', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L004', 'An Introduction to Performance Analysis of Sport', 'Cullinane, Davies e O''Donoghue', 2024, null, null, 'Análise de desempenho', 'livro', 'Ciclo completo de análise de desempenho', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L005', 'Science and Soccer', 'Thomas Reilly e A. Mark Williams (orgs.)', 2003, null, null, 'Análise de desempenho', 'livro', 'Ciência aplicada ao futebol', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L006', 'The Essentials of Performance Analysis', 'Mike Hughes e Ian Franks', 2008, null, null, 'Análise de desempenho', 'livro', 'Fundamentos de análise de desempenho', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L007', 'Soccermatics: Mathematical Adventures in the Beautiful Game', 'David Sumpter', 2016, null, null, 'Futebol e tática', 'livro', 'Matemática aplicada ao futebol', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L008', 'The Numbers Game: Why Everything You Know About Football Is Wrong', 'Chris Anderson e David Sally', 2013, null, null, 'Futebol e tática', 'livro', 'Dados e mitos do futebol', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L009', 'The Mixer: The Story of Premier League Tactics, from Route One to False Nines', 'Michael Cox', 2017, null, null, 'Futebol e tática', 'livro', 'Evolução tática do futebol inglês', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L010', 'Football Analytics: A Practical Guide', 'A identificar', null, null, null, 'Futebol e tática', 'livro', 'Análise prática', 'A localizar', null, 'título e autoria não identificados', null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L011', 'Brukner & Khan''s Clinical Sports Medicine', 'Peter Brukner e Karim Khan (orgs.)', 2017, null, null, 'Medicina esportiva e lesões', 'livro', 'Medicina esportiva', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L012', 'Sports Injury Prevention and Rehabilitation', 'Referência a confirmar', null, null, null, 'Medicina esportiva e lesões', 'livro', 'Prevenção e reabilitação', 'A localizar', null, 'referência incompleta', null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L013', 'Sports Injury Prevention', 'Roald Bahr e Lars Engebretsen (orgs.)', 2009, null, null, 'Medicina esportiva e lesões', 'livro', 'Prevenção de lesões', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L014', 'Physiology of Sport and Exercise', 'Kenney, Wilmore e Costill', 2020, null, null, 'Fisiologia e preparação física', 'livro', 'Fisiologia do exercício', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L015', 'Periodization: Theory and Methodology of Training', 'Tudor Bompa e Carlo Buzzichelli', 2019, null, null, 'Fisiologia e preparação física', 'livro', 'Periodização', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L016', 'The Science of Training: Soccer', 'Thomas Reilly e A. Mark Williams (orgs.)', null, null, null, 'Fisiologia e preparação física', 'livro', 'Treinamento no futebol', 'A localizar', null, 'edição e dados editoriais', null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L017', 'Biomechanics of Sport and Exercise', 'Peter M. McGinnis', 2013, null, null, 'Biomecânica', 'livro', 'Biomecânica', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L018', 'Qualitative Diagnosis of Human Movement', 'Duane Knudson', 2013, null, null, 'Biomecânica', 'livro', 'Diagnóstico qualitativo do movimento', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L019', 'Biomechanics and Motor Control of Human Movement', 'David A. Winter', 2009, null, null, 'Biomecânica', 'livro', 'Biomecânica e controle motor', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L020', 'An Introduction to Statistical Learning', 'James, Witten, Hastie e Tibshirani', 2021, null, null, 'Estatística e métodos científicos', 'livro', 'Aprendizado estatístico', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L021', 'The Elements of Statistical Learning', 'Hastie, Tibshirani e Friedman', 2009, null, null, 'Estatística e métodos científicos', 'livro', 'Aprendizado estatístico avançado', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L022', 'Applied Predictive Modeling', 'Max Kuhn e Kjell Johnson', 2013, null, null, 'Estatística e métodos científicos', 'livro', 'Modelagem preditiva', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L023', 'Discovering Statistics Using R', 'Andy Field, Jeremy Miles e Zoë Field', 2012, null, null, 'Estatística e métodos científicos', 'livro', 'Estatística com R', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L024', 'Statistical Methods for Assessing Agreement Between Two Methods of Clinical Measurement', 'Bland e Altman', 1986, null, null, 'Estatística e métodos científicos', 'artigo', 'Concordância entre métodos de medição', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L025', 'Match Analysis: How to Use Data in Professional Sport', 'Daniel Memmert (org.)', 2022, null, null, 'Dados e análise (recomendados)', 'livro', 'Vídeo, eventos e dados posicionais', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L026', 'Data Analytics in Football: Positional Data Collection, Modelling and Analysis (2ª ed.)', 'Daniel Memmert e Dominik Raabe', 2024, null, null, 'Dados e análise (recomendados)', 'livro', 'Tracking e análise espacial', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L027', 'Soccer Analytics: An Introduction Using R', 'Clive Beggs', 2024, null, null, 'Dados e análise (recomendados)', 'livro', 'Análise prática de dados de futebol', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L028', 'Return to Play in Football', 'Musahl, Karlsson, Krutsch e outros (orgs.)', null, null, null, 'Dados e análise (recomendados)', 'livro', 'Retorno ao esporte', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L029', 'Epidemiology of Injuries in Sports', 'Canata e Jones (orgs.)', 2022, null, null, 'Dados e análise (recomendados)', 'livro', 'Epidemiologia e prevenção', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L030', 'Artificial Intelligence, Optimization, and Data Sciences in Sports', 'Blondin, Fister Jr. e Pardalos (orgs.)', 2025, null, null, 'Dados e análise (recomendados)', 'livro', 'IA, otimização e modelagem', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L031', 'Data Analytics in Professional Soccer: Performance Analysis Based on Spatiotemporal Tracking Data', 'Daniel Link', 2018, null, null, 'Tática, dados posicionais e análise coletiva', 'livro', 'Tracking e modelagem espaço-temporal', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L032', 'Football Tactics: From the Sweeper to the Double Pivot', 'Tobias Escher', 2016, null, null, 'Tática, dados posicionais e análise coletiva', 'livro', 'Evolução dos sistemas táticos', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L033', 'Inverting the Pyramid: The History of Football Tactics', 'Jonathan Wilson', 2008, null, null, 'Tática, dados posicionais e análise coletiva', 'livro', 'História e evolução tática', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L034', 'The Mixer: The Story of Premier League Tactics, from Route One to False Nines', 'Michael Cox', 2017, null, null, 'Tática, dados posicionais e análise coletiva', 'livro', 'Evolução tática do futebol moderno', 'A localizar', 'SIT-L009', null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L035', 'Football Hackers: The Science and Art of a Data Revolution', 'Christoph Biermann', 2019, null, null, 'Tática, dados posicionais e análise coletiva', 'livro', 'Transformação analítica do futebol', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L036', 'Foundations of Sport and Exercise Psychology', 'Robert Weinberg e Daniel Gould', 2023, '8ª ed.', null, 'Psicologia, decisão e aprendizagem motora', 'livro', 'Psicologia esportiva', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L037', 'Judgement, Decision Making and Success in Sport', 'Michael Bar-Eli, Henning Plessner e Markus Raab', 2011, null, null, 'Psicologia, decisão e aprendizagem motora', 'livro', 'Tomada de decisão', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L038', 'Motor Control and Learning: A Behavioral Emphasis', 'Schmidt, Lee, Winstein, Wulf e Zelaznik', 2019, '6ª ed.', null, 'Psicologia, decisão e aprendizagem motora', 'livro', 'Aprendizagem e controle motor', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L039', 'Skill Acquisition in Sport: Research, Theory and Practice', 'A. Mark Williams e Nicola J. Hodges (orgs.)', 2004, null, null, 'Psicologia, decisão e aprendizagem motora', 'livro', 'Aquisição de habilidades', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L040', 'The Routledge Handbook of Talent Identification and Development in Sport', 'Joseph Baker, Steve Cobley e Jörg Schorer (orgs.)', 2017, null, null, 'Psicologia, decisão e aprendizagem motora', 'livro', 'Identificação e desenvolvimento de talentos', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L041', 'Essentials of Strength Training and Conditioning', 'G. Gregory Haff e N. Travis Triplett (orgs.)', 2025, '5ª ed.', null, 'Força, condicionamento e preparação física', 'livro', 'Força e condicionamento', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L042', 'High-Performance Training for Sports', 'David Joyce e Daniel Lewindon (orgs.)', 2014, null, null, 'Força, condicionamento e preparação física', 'livro', 'Preparação de atletas', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L043', 'Periodization: Theory and Methodology of Training', 'Tudor Bompa e Carlo Buzzichelli', 2019, null, null, 'Força, condicionamento e preparação física', 'livro', 'Periodização', 'A localizar', 'SIT-L015', null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L044', 'Strength and Conditioning for Sports Performance', 'Ian Jeffreys e Jeremy Moody (orgs.)', 2016, null, null, 'Força, condicionamento e preparação física', 'livro', 'Treinamento aplicado', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L045', 'Science and Soccer', 'Thomas Reilly e A. Mark Williams (orgs.)', 2003, null, null, 'Força, condicionamento e preparação física', 'livro', 'Ciência aplicada ao futebol', 'A localizar', 'SIT-L005', null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L046', 'Sport Nutrition', 'Asker Jeukendrup e Michael Gleeson', 2025, '4ª ed.', null, 'Nutrição, saúde e recuperação', 'livro', 'Nutrição e fisiologia', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L047', 'Clinical Sports Nutrition', 'Louise Burke e Vicki Deakin (orgs.)', 2015, '5ª ed.', null, 'Nutrição, saúde e recuperação', 'livro', 'Nutrição clínica esportiva', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L048', 'Brukner & Khan''s Clinical Sports Medicine', 'Peter Brukner e Karim Khan (orgs.)', 2017, '5ª ed.', null, 'Nutrição, saúde e recuperação', 'livro', 'Medicina esportiva', 'A localizar', 'SIT-L011', null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L049', 'Sports Injury Prevention', 'Roald Bahr e Lars Engebretsen (orgs.)', 2009, null, null, 'Nutrição, saúde e recuperação', 'livro', 'Prevenção de lesões', 'A localizar', 'SIT-L013', null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L050', 'The Science of Sleep', 'Referência editorial a confirmar', null, null, null, 'Nutrição, saúde e recuperação', 'livro', 'Sono e recuperação', 'A localizar', null, 'obra específica ainda não escolhida', null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L051', 'Scientific Approaches to Goalkeeping in Football', 'Andy Elleray', 2019, '2ª ed.', null, 'Goleiros, scouting e desenvolvimento', 'livro', 'Análise de goleiros', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L052', 'The Scouting Game', 'Chris Robinson', 2025, null, null, 'Goleiros, scouting e desenvolvimento', 'livro', 'Scouting e observação', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L053', 'Science and Football: Identifying and Developing Talent', 'A. Mark Williams', 2024, null, null, 'Goleiros, scouting e desenvolvimento', 'livro', 'Identificação de talentos', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L054', 'Reimagining Talent Development in Sport', 'Andy Borrie e Emily Ryall', 2025, null, null, 'Goleiros, scouting e desenvolvimento', 'livro', 'Desenvolvimento esportivo', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L055', 'Coach Education in Football: Contemporary Issues and Global Perspectives', 'Thomas Leeder (org.)', 2024, null, null, 'Goleiros, scouting e desenvolvimento', 'livro', 'Formação de treinadores', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L056', 'Machine Learning in Sports: Open Approach for Next Play Analytics', 'Keisuke Fujii', 2025, null, null, 'Engenharia de dados, IA e visualização', 'livro', 'IA e avaliação de jogadas', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L057', 'Artificial Intelligence, Optimization, and Data Sciences in Sports', 'Maude J. Blondin, Iztok Fister Jr. e Panos M. Pardalos (orgs.)', 2025, null, null, 'Engenharia de dados, IA e visualização', 'livro', 'IA e otimização', 'A localizar', 'SIT-L030', null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L058', 'Python for Data Analysis', 'Wes McKinney', 2022, '3ª ed.', null, 'Engenharia de dados, IA e visualização', 'livro', 'Tratamento e organização de dados', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L059', 'Designing Data-Intensive Applications', 'Martin Kleppmann', 2017, null, null, 'Engenharia de dados, IA e visualização', 'livro', 'Arquitetura de dados', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null),
++  ('SIT-L060', 'Data Visualization: A Practical Introduction', 'Kieran Healy', 2018, null, null, 'Engenharia de dados, IA e visualização', 'livro', 'Visualização científica', 'A localizar', null, null, null, null, 'Não iniciado', 'Não avaliado', null)
++on conflict (source_id) do nothing;
+diff --git a/tests/biblioteca-core.test.js b/tests/biblioteca-core.test.js
+new file mode 100644
+index 0000000..de03f4c
+--- /dev/null
++++ b/tests/biblioteca-core.test.js
+@@ -0,0 +1,101 @@
++// Testes de unidade — lógica da biblioteca (biblioteca-core.js)
++// Rodar: node --test tests/biblioteca-core.test.js
++'use strict';
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const fs = require('node:fs');
++const path = require('node:path');
++const B = require('../biblioteca-core.js');
++
++const seed = B.parseCSV(fs.readFileSync(path.join(__dirname, '../supabase/seed/catalogo-sit-60.csv'), 'utf8'));
++
++test('máquina de estados: avança uma etapa por vez', () => {
++  assert.equal(B.nextStatus('A localizar').value, 'Localizado');
++  assert.equal(B.nextStatus('A adquirir').value, 'Recebido');
++  assert.equal(B.canTransition('A localizar', 'Localizado'), true);
++  assert.equal(B.canTransition('A localizar', 'Recebido'), false, 'não pula etapas');
++  assert.equal(B.canTransition('Recebido', 'A adquirir'), false, 'não volta');
++});
++
++test('máquina de estados: último estado e estado desconhecido', () => {
++  assert.equal(B.nextStatus('Estudado').ok, false);
++  assert.equal(B.nextStatus('Inventado').ok, false);
++  assert.equal(B.STATUS.length, 7);
++});
++
++test('validação aceita registro válido', () => {
++  const ok = { source_id: 'SIT-L001', title: 'X', authors: 'Y', year: 2010, document_type: 'livro', priority: 'máxima' };
++  assert.deepEqual(B.validateItem(ok), []);
++});
++
++test('validação rejeita ID, título, autor, ano e tipo inválidos', () => {
++  const errs = B.validateItem({ source_id: 'L1', title: ' ', authors: '', year: 1200, document_type: 'revista' });
++  assert.ok(errs.includes('source_id deve seguir SIT-Lnnn'));
++  assert.ok(errs.includes('título obrigatório'));
++  assert.ok(errs.includes('autor obrigatório'));
++  assert.ok(errs.includes('ano inválido'));
++  assert.ok(errs.includes('tipo de documento inválido'));
++});
++
++test('validação aceita ISBN-13 com hífens e rejeita lixo', () => {
++  const base = { source_id: 'SIT-L001', title: 'X', authors: 'Y' };
++  assert.deepEqual(B.validateItem({ ...base, isbn_doi: '978-65-02-49159-1' }), []);
++  assert.deepEqual(B.validateItem({ ...base, isbn_doi: '10.1000/xyz123' }), []);
++  assert.ok(B.validateItem({ ...base, isbn_doi: 'abc' }).length > 0);
++});
++
++test('todos os 60 registros do seed passam na validação', () => {
++  assert.equal(seed.length, 60);
++  const bad = seed.map(r => [r.source_id, B.validateItem({ ...r, year: r.year || '' })]).filter(([, e]) => e.length);
++  assert.deepEqual(bad, []);
++});
++
++test('normalização remove acentos e pontuação', () => {
++  assert.equal(B.normalizeText('Análise, de  "Dados"!'), 'analise de dados');
++});
++
++test('duplicatas do seed são detectadas: 6 pares', () => {
++  const groups = B.findDuplicates(seed);
++  assert.equal(groups.length, 6);
++  const flat = groups.flat().sort();
++  assert.deepEqual(flat, ['SIT-L005', 'SIT-L009', 'SIT-L011', 'SIT-L013', 'SIT-L015', 'SIT-L030', 'SIT-L034', 'SIT-L043', 'SIT-L045', 'SIT-L048', 'SIT-L049', 'SIT-L057'].sort());
++});
++
++test('duplicata detectada bate com a coluna duplicate_of do seed', () => {
++  const byId = Object.fromEntries(seed.map(r => [r.source_id, r]));
++  for (const r of seed.filter(x => x.duplicate_of)) {
++    assert.equal(B.dedupeKey(r), B.dedupeKey(byId[r.duplicate_of]), `${r.source_id} deveria bater com ${r.duplicate_of}`);
++  }
++});
++
++test('CSV escapa vírgula, aspas e quebra de linha', () => {
++  assert.equal(B.csvField('a,b'), '"a,b"');
++  assert.equal(B.csvField('diz "oi"'), '"diz ""oi"""');
++  assert.equal(B.csvField('linha\nnova'), '"linha\nnova"');
++  assert.equal(B.csvField(null), '');
++});
++
++test('exportação CSV reproduz os registros lidos', () => {
++  const cols = ['source_id', 'title', 'authors'];
++  const csv = B.toCSV([{ source_id: 'SIT-L001', title: 'A, B', authors: 'C "D"' }], cols);
++  const back = B.parseCSV(csv);
++  assert.deepEqual(back, [{ source_id: 'SIT-L001', title: 'A, B', authors: 'C "D"' }]);
++});
++
++test('evento de auditoria registra origem, destino e autor', () => {
++  const ev = B.buildEvent('SIT-L001', 'A localizar', 'Localizado', 'solomon', '2026-12-02T22:00:00Z');
++  assert.equal(ev.event, 'status');
++  assert.equal(ev.from_value, 'A localizar');
++  assert.equal(ev.to_value, 'Localizado');
++  assert.equal(B.buildEvent('X', 'a', 'b').actor, 'desconhecido');
++});
++
++test('status do CSV é mapeado para estado oficial do banco', () => {
++  const { statusParaBanco } = require('../scripts/gerar-seed-biblioteca.js');
++  assert.equal(statusParaBanco('Mesmo registro de SIT-L009'), 'A localizar');
++  assert.equal(statusParaBanco('Pendente de identificação'), 'A localizar');
++  assert.equal(statusParaBanco('Artigo (fora do acervo de livros)'), 'A localizar');
++  assert.equal(statusParaBanco('Recebido'), 'Recebido');
++  const todos = seed.map(r => statusParaBanco(r.acquisition_status));
++  assert.ok(todos.every(s => B.STATUS.includes(s)), 'todos os status do seed são oficiais');
++});
+diff --git a/tests/e2e/biblioteca-admin.test.js b/tests/e2e/biblioteca-admin.test.js
+new file mode 100644
+index 0000000..fd1792c
+--- /dev/null
++++ b/tests/e2e/biblioteca-admin.test.js
+@@ -0,0 +1,80 @@
++// E2E — SIT Library Admin no navegador, com Supabase simulado (sem rede).
++// Rodar: node --test tests/e2e/biblioteca-admin.test.js
++'use strict';
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const path = require('node:path');
++const fs = require('node:fs');
++const os = require('node:os');
++let chromium;
++try { ({ chromium } = require('playwright')); } catch (e) { chromium = null; }
++
++const PAGE = 'file://' + path.join(__dirname, '../../admin-biblioteca.html');
++const DATA = [
++  { source_id:'SIT-L001', title:'Research Methods for Sports Performance Analysis', authors:"Peter O'Donoghue", year:2010, discipline:'Análise de desempenho', document_type:'livro', acquisition_status:'A localizar', duplicate_of:null },
++  { source_id:'SIT-L002', title:'Handbook of Soccer Match Analysis', authors:'Carling, Williams e Reilly', year:2005, discipline:'Análise de desempenho', document_type:'livro', acquisition_status:'Recebido', duplicate_of:null },
++  { source_id:'SIT-L034', title:'The Mixer', authors:'Michael Cox', year:2017, discipline:'Futebol e tática', document_type:'livro', acquisition_status:'A localizar', duplicate_of:'SIT-L009' },
++];
++
++test('admin: login, lista, avanço de estado, filtro e exportação', { skip: !chromium && 'playwright ausente' }, async () => {
++  const b = await chromium.launch();
++  try {
++    const ctx = await b.newContext({ acceptDownloads: true });
++    const p = await ctx.newPage();
++    const errs = []; const patches = [];
++    p.on('pageerror', e => errs.push(e.message));
++    p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
++    await p.route('**/auth/v1/token*', r => r.fulfill({ status: 200, contentType: 'application/json',
++      body: JSON.stringify({ access_token: 'tok-admin', user: { email: 'admin@sit.test', app_metadata: { role: 'admin' } } }) }));
++    await p.route('**/rest/v1/sit_library_items*', r => {
++      const req = r.request();
++      if (req.method() === 'PATCH') { patches.push({ url: req.url(), body: req.postData(), auth: req.headers()['authorization'] }); return r.fulfill({ status: 204, body: '' }); }
++      return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(DATA) });
++    });
++    await p.goto(PAGE);
++    await p.fill('#sbUrl', 'https://exemplo.supabase.co');
++    await p.fill('#sbKey', 'chave-publica-de-teste');
++    await p.fill('#email', 'admin@sit.test');
++    await p.fill('#pass', 'x');
++    await p.click('#loginBtn');
++    await p.waitForSelector('#rows tr');
++
++    const ids = await p.$$eval('#rows tr', trs => trs.map(t => t.children[0].textContent));
++    assert.deepEqual(ids, ['SIT-L001', 'SIT-L002', 'SIT-L034']);
++    assert.equal(await p.$eval('#rows tr:nth-child(3) td:last-child', td => td.textContent), 'duplicata de SIT-L009');
++    assert.equal(await p.textContent('button[data-id="SIT-L002"]'), '→ Catalogado', 'Recebido avança para Catalogado');
++
++    await p.click('button[data-id="SIT-L001"]');
++    await p.waitForTimeout(300);
++    assert.equal(patches.length, 1);
++    assert.equal(patches[0].body, '{"acquisition_status":"Localizado"}');
++    assert.equal(patches[0].auth, 'Bearer tok-admin');
++    assert.match(patches[0].url, /source_id=eq\.SIT-L001$/);
++
++    await p.fill('#q', 'mixer');
++    const filtrados = await p.$$eval('#rows tr', trs => trs.map(t => t.children[0].textContent));
++    assert.deepEqual(filtrados, ['SIT-L034']);
++    await p.fill('#q', '');
++
++    const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#exportCsv')]);
++    const out = path.join(os.tmpdir(), 'biblioteca-export-test.csv');
++    await dl.saveAs(out);
++    const csv = fs.readFileSync(out, 'utf8').replace(/^﻿/, '');
++    assert.match(csv.split('\n')[0], /^source_id,title,authors/);
++    assert.equal(csv.trim().split('\n').length, 4, 'cabeçalho + 3 linhas');
++
++    assert.deepEqual(errs, [], 'sem erros no console');
++  } finally { await b.close(); }
++});
++
++test('admin: sem sessão, mostra o login e não quebra', { skip: !chromium && 'playwright ausente' }, async () => {
++  const b = await chromium.launch();
++  try {
++    const p = await (await b.newContext()).newPage();
++    const errs = []; p.on('pageerror', e => errs.push(e.message));
++    await p.goto(PAGE);
++    assert.equal(await p.isVisible('#login'), true);
++    assert.equal(await p.isVisible('#app'), false);
++    assert.deepEqual(errs, []);
++  } finally { await b.close(); }
++});
+-- 
+2.43.0
+
